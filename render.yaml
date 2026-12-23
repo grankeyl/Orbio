@@ -31,7 +31,7 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_APP_API_URL
-        value: https://orbio-api.onrender.com
+        value: https://orbio-api-75i8.onrender.com
       - key: VITE_APP_API_NFTS_URL
         value: https://api.changes.tg
       - key: VITE_APP_NAME
