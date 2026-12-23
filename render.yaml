@@ -39,7 +39,7 @@ services:
       - key: VITE_APP_BOT
         value: "@OrbioMarketBot"
       - key: VITE_APP_USERBOT
-        value: "@OrbioMarket"
+        value: "@OrbioGift"
       # перекрывает тестовую initData из .env.production — в проде вход только из Telegram
       - key: VITE_APP_INIT_DATA
         value: "none"
