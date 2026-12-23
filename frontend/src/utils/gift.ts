@@ -18,7 +18,6 @@ export const getGiftLottie = (gift_type: string, gift_number: number) => {
 export const getGiftModel = (gift_type: string, gift_model: string) => {
     if (!gift_type) return "";
 
-    const giftType = gift_type.toLowerCase();
-    const giftModel = gift_model.replace("’", "'");
-    return `https://gifts.coffin.meme/${giftType}/${giftModel}.png`;
+    // gifts.coffin.meme закрылся (410 Gone) — берём модели у changes.tg, откуда приходит и список подарков
+    return `https://api.changes.tg/model/${encodeURIComponent(gift_type)}/${encodeURIComponent(gift_model)}.png`;
 };
