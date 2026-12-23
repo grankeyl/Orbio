@@ -21,7 +21,6 @@ services:
   - type: web
     name: orbio-web
     runtime: static
-    region: frankfurt
     rootDir: frontend
     buildCommand: npm install && npx vite build
     staticPublishPath: dist
