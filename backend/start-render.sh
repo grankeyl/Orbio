@@ -10,8 +10,14 @@ else
     alembic -c alembic.ini upgrade head || { echo "Migrations failed"; exit 1; }
 fi
 
-echo "🔧 Load NFTs"
-python3 ./src/entrypoint/scripts/nfts.py || echo "⚠️ nfts.py failed, continuing"
+echo "🔧 Load NFTs in background (внешнее API бывает медленным — до 3 попыток)"
+(
+    for attempt in 1 2 3; do
+        python3 ./src/entrypoint/scripts/nfts.py && break
+        echo "⚠️ nfts.py attempt $attempt failed"
+        sleep 30
+    done
+) &
 
 echo "🚀 Start deposit listener in background"
 python3 ./src/entrypoint/scripts/deposit.py &
