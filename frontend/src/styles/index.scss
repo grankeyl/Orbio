@@ -20,8 +20,30 @@
   color: $color-text;
 }
 
-html, body {
+// Прокрутка внутри контейнера #root, а не всей страницы (приём из Avrora Cards):
+// страница закреплена и не тянется, нет «резинки» и случайного сворачивания мини-аппа свайпом вниз.
+html {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#root {
+  height: 100%;
   overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
 
 ::-webkit-scrollbar {
@@ -75,69 +97,66 @@ main {
 }
 
 .toastContainer {
-  margin-top: 52px;
-  margin-top: calc(var(--tg-content-safe-area-inset-top, -35px) + 47px);
   position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(360px, calc(100vw - 32px));
+  padding: 0;
+  margin: 0;
+  margin-top: calc(var(--tg-content-safe-area-inset-top, -35px) + 47px);
+  z-index: 100000;
 }
-// Toastify__toast-container Toastify__toast-container--top-right 
-.toast {
-  @include subtittle; 
-  -webkit-tap-highlight-color: transparent;
-  color: #000;
-  border-radius: 42px;
-  border: 1px solid rgb(#3b3e43, 0.6);
-  backdrop-filter: blur(90px);
-  background-size: 120%;
-  margin-bottom: unset;
-  min-height: unset;
-  margin-top: 10px;
-  padding: 16px;
-  padding-right: 20px;
-  margin-right: -40px;
 
-  &Success {
-    border: 1px solid $color-border;
-    color: $color-green;
-    background-color: rgba($color-surface, 0.6);
-    -webkit-backdrop-filter: blur(30px);
-    backdrop-filter: blur(30px);
+// Уведомления: компактная панель по центру сверху (как toast в MemGift, цвета Orbio, без градиентов)
+.toast {
+  @include subtittle;
+  -webkit-tap-highlight-color: transparent;
+  min-height: unset;
+  margin: 0 0 8px;
+  padding: 11px 16px 11px 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: rgba($color-surface-tertiary, 0.94);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  color: $color-text;
+
+  & .Toastify__toast-icon {
+    width: 22px;
+    margin: 0 10px 0 0;
+    flex-shrink: 0;
   }
-  &Error {
-    border: 1px solid #ff0000;
-    color: #ff0000;
-    background-color: rgba(#ff0000, 0.1);
-  }
-  &Warning {
-    background-color: #fff;
-  }
-  &Info {
-    border: 1px solid #8380ff;
-    color: #8380ff;
-    background-color: rgba(#ffffff51, 0.1);
-  }
-  &Body {
+
+  & .Toastify__toast-body {
+    margin: 0;
     padding: 0;
   }
-  &Container {
-    z-index: 100000;
-  }
-  &Close {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: absolute;
-    right: 10px;
-    background-color: transparent;
-    border: none;
-    width: 33px;
-    height: 33px;
+}
 
-    picture {
-      display: flex;
-      width: 33px;
-      height: 33px;
-      align-items: center;
-      justify-content: center;
-    }
-  }
+
+// Курсор-рука на всём, что нажимается (/* pointer */)
+button,
+[role="button"],
+[role="radio"],
+[role="tab"],
+a[href],
+label,
+summary,
+select,
+input[type="checkbox"],
+input[type="radio"],
+.kit-icon {
+  cursor: pointer;
+}
+
+button:disabled,
+button[disabled] {
+  cursor: default;
+}
+
+input[type="text"],
+input[type="number"] {
+  cursor: text;
 }

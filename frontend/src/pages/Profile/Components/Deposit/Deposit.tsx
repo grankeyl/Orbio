@@ -10,6 +10,7 @@ import { useAppStore } from "@/stores/app.store";
 import Styles from "./Deposit.module.scss";
 
 
+import ModalPortal from "@/components/ModalPortal";
 interface DepositProps {
   isActive: boolean;
   onToggle: () => void;
@@ -73,7 +74,7 @@ const Deposit: FC<DepositProps> = ({ isActive, onToggle }) => {
   }
 
   return (
-    <div className={cn(Styles.Deposit, isActive && Styles.Active)}>
+    <ModalPortal><div className={cn(Styles.Deposit, isActive && Styles.Active)}>
       <div className={Styles.DepositClose} onClick={onToggle}>
         <CloseIcon />
       </div>
@@ -117,7 +118,7 @@ const Deposit: FC<DepositProps> = ({ isActive, onToggle }) => {
         </div>
 
       </div>
-    </div>
+    </div></ModalPortal>
   )
 }
 

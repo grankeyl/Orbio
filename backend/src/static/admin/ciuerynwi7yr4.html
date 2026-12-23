@@ -1,433 +1,370 @@
-<!DOCTYPE html>
-<html lang="ru" class="dark">
+<!doctype html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        tgbg: 'var(--tg-theme-bg-color)',
-                        tgtext: 'var(--tg-theme-text-color)',
-                        tghint: 'var(--tg-theme-hint-color)',
-                        tglink: 'var(--tg-theme-link-color)',
-                        tgbutton: 'var(--tg-theme-button-color)',
-                        tgbuttontext: 'var(--tg-theme-button-text-color)',
-                        tgsecondarybg: 'var(--tg-theme-secondary-bg-color)'
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        :root {
-            --tg-theme-bg-color: #ffffff;
-            --tg-theme-text-color: #222222;
-            --tg-theme-hint-color: #999999;
-            --tg-theme-link-color: #2678b6;
-            --tg-theme-button-color: #5288c1;
-            --tg-theme-button-text-color: #ffffff;
-            --tg-theme-secondary-bg-color: #f5f5f5;
-        }
-        
-        @keyframes spinner {
-            to {transform: rotate(360deg);}
-        }
-        
-        .loader {
-            animation: spinner 1s linear infinite;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Orbio Admin</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  /* Палитра Orbio: винные нейтрали, один акцент */
+  :root {
+    --bg: #100B0D; --surface: #1C1316; --surface-2: #2F1D23; --surface-3: #211318;
+    --line: rgba(255, 255, 255, 0.07);
+    --text: #FFFFFF; --text-2: #B7A3AD; --text-3: #886775;
+    --accent: #CB3E6B; --green: #65CF4D;
+    --r-card: 20px; --r-ctl: 14px;
+    --pad: 16px;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font: 400 15px/1.4 var(--font); }
+  body { overscroll-behavior: none; }
+  button { font: inherit; color: inherit; border: none; background: none; cursor: pointer; }
+  input { font: inherit; color: inherit; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Каркас: слева меню на десктопе, снизу вкладки на телефоне */
+  .app { height: 100%; display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  .nav { grid-row: 2; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: var(--surface-3); border-top: 1px solid var(--line); }
+  .nav .brand, .nav .me { display: none; }
+  .nav button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; border-radius: var(--r-ctl); color: var(--text-3); font-size: 11px; font-weight: 500; transition: color .2s, background-color .2s; }
+  .nav button svg { width: 22px; height: 22px; }
+  .nav button.on { color: var(--text); background: var(--surface-2); }
+  .main { grid-row: 1; overflow-y: auto; overscroll-behavior: contain; padding: calc(var(--pad) + env(safe-area-inset-top)) var(--pad) 32px; }
+  .page { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+  @media (min-width: 900px) {
+    :root { --pad: 32px; }
+    .app { grid-template-columns: 248px 1fr; grid-template-rows: 1fr; }
+    .nav { grid-row: 1; grid-column: 1; display: flex; flex-direction: column; gap: 4px; padding: 24px 16px; border-top: none; border-right: 1px solid var(--line); }
+    .nav .brand { display: flex; align-items: center; gap: 10px; padding: 4px 12px 20px; font-size: 18px; font-weight: 600; }
+    .nav .brand i { width: 28px; height: 28px; border-radius: 9px; background: var(--accent); display: grid; place-items: center; font-style: normal; font-size: 14px; }
+    .nav button { flex-direction: row; gap: 12px; padding: 0 12px; height: 44px; font-size: 15px; }
+    .nav .me { display: block; margin-top: auto; padding: 12px; font-size: 13px; color: var(--text-3); line-height: 1.5; }
+    .nav .me b { display: block; font-weight: 500; color: var(--text-2); }
+    .main { grid-column: 2; grid-row: 1; }
+  }
+
+  /* Заголовок страницы */
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  .head h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+  .head p { margin-top: 2px; font-size: 14px; color: var(--text-3); }
+  .ghost { height: 40px; padding: 0 16px; border-radius: 40px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; font-weight: 500; color: var(--text-2); }
+  .ghost:active { transform: scale(.97); }
+
+  /* Карточки */
+  .card { background: var(--surface); border-radius: var(--r-card); padding: 20px; box-shadow: inset 0 0 0 1px var(--line); }
+  .card h2 { font-size: 16px; font-weight: 600; }
+  .card .sub { margin-top: 2px; font-size: 13px; color: var(--text-3); }
+
+  /* Показатели: 2 колонки на телефоне, 3 на десктопе, все карточки одной высоты */
+  .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (min-width: 900px) { .kpis { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+  .kpi { min-height: 112px; display: flex; flex-direction: column; justify-content: space-between; }
+  .kpi .l { font-size: 13px; color: var(--text-3); }
+  .kpi .v { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+  .kpi .v small { font-size: 14px; font-weight: 500; color: var(--text-3); margin-left: 4px; }
+  .kpi .s { font-size: 12px; color: var(--text-3); }
+  .kpi .s b { font-weight: 500; color: var(--green); }
+
+  /* Раскладка двух колонок */
+  .cols { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 900px) { .cols { grid-template-columns: 2fr 1fr; } }
+
+  /* График */
+  .chart { margin-top: 16px; width: 100%; height: 200px; display: block; }
+  .chart text { fill: var(--text-3); font: 500 11px var(--font); }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  .chart rect.bar { fill: var(--surface-2); transition: fill .2s; }
+  .chart rect.bar.today { fill: var(--accent); }
+  .chart g:hover rect.bar:not(.today) { fill: #4a2a34; }
+
+  /* Топ коллекций: тонкие полосы */
+  .rank { margin-top: 12px; display: flex; flex-direction: column; gap: 16px; }
+  .rank .row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 14px; }
+  .rank .row .n { font-weight: 500; }
+  .rank .row .v { color: var(--text-2); }
+  .rank .row .bar { grid-column: 1 / -1; height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+  .rank .row .bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+
+  /* Списки: строки одной высоты, колонки выровнены */
+  .list { margin-top: 8px; }
+  .item { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px; min-height: 64px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .item:first-child { border-top: none; }
+  button.item { width: 100%; text-align: left; }
+  .ava { width: 40px; height: 40px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; font-size: 15px; font-weight: 600; color: var(--text-2); overflow: hidden; }
+  .ava img { width: 100%; height: 100%; object-fit: cover; }
+  .ava.sq { border-radius: 12px; }
+  .t { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m { margin-top: 2px; font-size: 13px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .r { text-align: right; }
+  .r .t { font-weight: 600; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
+  .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .tag.buy { color: var(--green); } .tag.wd { color: var(--accent); } .tag.neutral { color: var(--text-3); } .tag.warn { color: #E8A23C; }
+
+  /* Поиск и вкладки */
+  .bar { display: flex; flex-direction: column; gap: 12px; }
+  @media (min-width: 900px) { .bar { flex-direction: row; align-items: center; justify-content: space-between; } }
+  .search { flex: 1; max-width: 420px; height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-radius: 44px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+  .search svg { width: 18px; height: 18px; color: var(--text-3); flex-shrink: 0; }
+  .search input { flex: 1; min-width: 0; background: none; border: none; outline: none; }
+  .search input::placeholder { color: var(--text-3); }
+  .seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 44px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); align-self: flex-start; }
+  .seg button { height: 36px; padding: 0 16px; border-radius: 36px; font-size: 14px; font-weight: 500; color: var(--text-3); transition: background-color .2s, color .2s; }
+  .seg button.on { background: var(--surface-2); color: var(--text); }
+  .more { margin: 16px auto 0; display: block; }
+
+  /* Шторка пользователя */
+  .sheet-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 50; }
+  .sheet { position: fixed; left: 50%; bottom: 0; width: 100%; max-width: 520px; transform: translate(-50%, 105%); transition: transform .34s cubic-bezier(.32, .72, 0, 1); background: var(--surface-3); border-radius: 28px 28px 0 0; padding: 12px 20px calc(24px + env(safe-area-inset-bottom)); z-index: 51; box-shadow: 0 -12px 48px rgba(0, 0, 0, .5); }
+  .open .sheet-bg { opacity: 1; pointer-events: auto; } .open .sheet { transform: translate(-50%, 0); }
+  .sheet .grip { width: 36px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .14); margin: 0 auto 16px; }
+  .sheet .who { display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: center; }
+  .sheet .who .ava { width: 56px; height: 56px; font-size: 20px; }
+  .facts { margin-top: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .facts div { background: var(--surface); border-radius: 16px; padding: 12px; }
+  .facts b { display: block; font-size: 18px; font-weight: 600; }
+  .facts span { font-size: 12px; color: var(--text-3); }
+  .acts { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn { height: 48px; border-radius: 48px; font-weight: 600; background: var(--surface-2); }
+  .btn.danger { background: var(--accent); }
+  .btn:disabled { opacity: .5; }
+  .note { margin-top: 12px; font-size: 12px; color: var(--text-3); text-align: center; }
+
+  .empty { padding: 40px 0; text-align: center; color: var(--text-3); }
+  .skel { height: 112px; border-radius: var(--r-card); background: var(--surface); animation: pulse 1.3s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .55; } }
+  .lock { height: 100%; display: grid; place-items: center; padding: 32px; text-align: center; color: var(--text-2); }
+  .lock h1 { font-size: 22px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+</style>
 </head>
-<body class="bg-tgbg text-tgtext dark:bg-gray-900 dark:text-white">
-    <div class="px-4 py-4 pb-20">
-        <h1 class="text-2xl font-bold text-center mb-4">Админ-панель</h1>
-        
-        <!-- Tab Content -->
-        <div class="tab-content">
-            <!-- Dashboard/Statistics Tab -->
-            <div id="dashboard" class="tab-pane active">
-                <div id="statsLoader" class="hidden w-12 h-12 loader border-4 border-tgbutton border-t-tgbuttontext rounded-full mx-auto my-5"></div>
-                <div id="statsError" class="hidden bg-red-100 border border-red-400 text-red-700 dark:bg-red-900/30 dark:border-red-700 dark:text-red-400 px-4 py-3 rounded"></div>
-                
-                <div id="statsContent" class="hidden">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                        <div class="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-tgbutton rounded-lg p-4 shadow">
-                            <h5 class="font-medium">Пользователи</h5>
-                            <h2 id="countUsers" class="text-2xl font-bold">-</h2>
-                        </div>
-                        <div class="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-tgbutton rounded-lg p-4 shadow">
-                            <h5 class="font-medium">Общий баланс</h5>
-                            <h2 class="text-2xl font-bold"><span id="totalBalance">-</span> TON</h2>
-                        </div>
-                    </div>
-                    
-                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow mb-6">
-                        <div class="bg-gradient-to-r from-tgbutton to-blue-700 text-white p-3 rounded-t-lg">
-                            <h5 class="font-medium">Подарки</h5>
-                        </div>
-                        <div class="p-4">
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border dark:border-gray-700">
-                                    <h6 class="text-gray-500 dark:text-gray-400 text-center">Всего создано</h6>
-                                    <h3 id="countAllGifts" class="text-xl font-bold text-center mt-2">-</h3>
-                                </div>
-                                <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border dark:border-gray-700">
-                                    <h6 class="text-gray-500 dark:text-gray-400 text-center">Активных</h6>
-                                    <h3 id="countActiveGifts" class="text-xl font-bold text-center mt-2">-</h3>
-                                </div>
-                                <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border dark:border-gray-700">
-                                    <h6 class="text-gray-500 dark:text-gray-400 text-center">Завершенных</h6>
-                                    <h3 id="countCompletedGifts" class="text-xl font-bold text-center mt-2">-</h3>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-tgbutton rounded-lg p-4 shadow">
-                            <h5 class="font-medium">Объем торгов</h5>
-                            <h2 class="text-2xl font-bold"><span id="tradingVolume">-</span> TON</h2>
-                        </div>
-                        <div class="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-tgbutton rounded-lg p-4 shadow">
-                            <h5 class="font-medium">Баланс гифтера</h5>
-                            <h2 class="text-2xl font-bold"><span id="nestGifterBalance">-</span> TON</h2>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Users Tab -->
-            <div id="users" class="tab-pane hidden">
-                <div id="usersLoader" class="hidden w-12 h-12 loader border-4 border-tgbutton border-t-tgbuttontext rounded-full mx-auto my-5"></div>
-                <div id="usersError" class="hidden bg-red-100 border border-red-400 text-red-700 dark:bg-red-900/30 dark:border-red-700 dark:text-red-400 px-4 py-3 rounded"></div>
-                
-                <div id="usersContent" class="hidden">
-                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow mb-4">
-                        <div class="bg-gradient-to-r from-tgbutton to-blue-700 text-white p-3 rounded-t-lg flex justify-between items-center">
-                            <h5 class="font-medium">Список пользователей</h5>
-                            <span id="totalUsers" class="bg-white/20 text-white px-2 py-1 rounded text-sm">Всего: 0</span>
-                        </div>
-                        <div class="p-4 overflow-x-auto">
-                            <table class="min-w-full">
-                                <thead class="border-b dark:border-gray-700">
-                                    <tr>
-                                        <th class="py-2 px-3 text-left">ID</th>
-                                        <th class="py-2 px-3 text-left">Имя</th>
-                                        <th class="py-2 px-3 text-left">Баланс (TON)</th>
-                                        <th class="py-2 px-3 text-left">Рефералы</th>
-                                        <th class="py-2 px-3 text-left">Дата регистрации</th>
-                                        <th class="py-2 px-3 text-left">Статус</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="usersTableBody" class="divide-y dark:divide-gray-700">
-                                    <!-- Data will be populated with JavaScript -->
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    
-                    <div class="flex justify-center mt-4 mb-16">
-                        <nav class="flex" aria-label="Pagination">
-                            <ul id="usersPagination" class="inline-flex items-center -space-x-px">
-                                <!-- Pagination will be populated with JavaScript -->
-                            </ul>
-                        </nav>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Fixed Bottom Navigation Tabs -->
-        <div class="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t dark:border-gray-700 shadow-lg z-10">
-            <div class="flex justify-around">
-                <button id="dashboardTab" class="active-tab flex-1 py-4 text-tgbutton dark:text-tgbuttontext font-medium border-t-2 border-tgbutton">
-                    <div class="flex flex-col items-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                        </svg>
-                        <span>Статистика</span>
-                    </div>
-                </button>
-                <button id="usersTab" class="flex-1 py-4 text-gray-500 dark:text-gray-400 font-medium">
-                    <div class="flex flex-col items-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                        </svg>
-                        <span>Пользователи</span>
-                    </div>
-                </button>
-            </div>
-        </div>
+<body>
+<div id="root"></div>
+<script>
+(() => {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  try { tg.ready(); tg.expand(); tg.setHeaderColor('#1C1316'); tg.setBackgroundColor('#100B0D'); } catch (e) {}
+  const API = location.pathname.startsWith('/static/') ? '' : '/api';
+  const root = document.getElementById('root');
+  const fmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const name = (u) => u.first_name || (u.username ? '@' + u.username : 'ID ' + u.id);
+  const initial = (u) => (u.first_name || u.username) ? esc((name(u).replace('@', '')[0] || '?').toUpperCase()) : '#';
+  const when = (iso) => { if (!iso) return '—'; const d = new Date(iso); return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); };
+  const ICON = {
+    overview: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.8.7 2.8 2.3 3 5.2"/></svg>',
+    gifts: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11" rx="2.5"/><path d="M3.5 13h17M12 9v11M12 9c-2.5 0-4.5-1-4.5-3s2.5-2.5 4.5 0M12 9c2.5 0 4.5-1 4.5-3s-2.5-2.5-4.5 0"/></svg>',
+    deals: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg>',
+    admins: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.5-3 8-7.5 9.5-4.5-1.5-7.5-5-7.5-9.5V6L12 3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>'
+  };
+  const TABS = [['overview', 'Overview'], ['users', 'Users'], ['gifts', 'Gifts'], ['deals', 'Deals'], ['admins', 'Admins']];
+  const S = { tab: 'overview', me: null, users: { q: '', sort: 'new', items: [], total: 0 }, gifts: { state: 'active', items: [], total: 0 }, deals: { kind: 'all', items: [], total: 0 } };
+
+  async function api(path, opts = {}) {
+    const res = await fetch(API + path, { ...opts, headers: { 'X-Telegram-Init-Data': (tg && tg.initData) || '', 'Content-Type': 'application/json' } });
+    if (!res.ok) { const e = new Error('HTTP ' + res.status); e.status = res.status; throw e; }
+    return res.json();
+  }
+
+  function shell(inner) {
+    const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
+    return `<div class="app">
+      <nav class="nav">
+        <div class="brand"><i>◎</i>Orbio Admin</div>
+        ${TABS.map(([k, l]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${ICON[k]}<span>${l}</span></button>`).join('')}
+        <div class="me"><b>${esc(user.first_name || 'Admin')}</b>ID ${esc(user.id || '')}</div>
+      </nav>
+      <div class="main" id="main"><div class="page" id="page">${inner}</div></div>
     </div>
+    <div id="sheet"><div class="sheet-bg" data-close></div><div class="sheet" id="sheetBody"></div></div>`;
+  }
 
-    <script>
-        // Initialize Telegram WebApp
-        const webapp = window.Telegram.WebApp;
-        webapp.expand();
-        
-        // Apply color scheme
-        document.documentElement.style.setProperty('--tg-theme-bg-color', webapp.themeParams.bg_color);
-        document.documentElement.style.setProperty('--tg-theme-text-color', webapp.themeParams.text_color);
-        document.documentElement.style.setProperty('--tg-theme-hint-color', webapp.themeParams.hint_color);
-        document.documentElement.style.setProperty('--tg-theme-link-color', webapp.themeParams.link_color);
-        document.documentElement.style.setProperty('--tg-theme-button-color', webapp.themeParams.button_color);
-        document.documentElement.style.setProperty('--tg-theme-button-text-color', webapp.themeParams.button_text_color);
-        document.documentElement.style.setProperty('--tg-theme-secondary-bg-color', webapp.themeParams.secondary_bg_color || '#f5f5f5');
-        
-        // Force dark theme as requested
-        document.documentElement.classList.add('dark');
+  const head = (title, sub, action) => `<div class="head"><div><h1>${title}</h1><p>${sub}</p></div>${action || ''}</div>`;
 
-        // Constants
-        const API_BASE_URL = '/admin'; // This should match your API endpoint
-        const ITEMS_PER_PAGE = 25;
-        
-        // DOM elements
-        const statsLoader = document.getElementById('statsLoader');
-        const statsError = document.getElementById('statsError');
-        const statsContent = document.getElementById('statsContent');
-        const usersLoader = document.getElementById('usersLoader');
-        const usersError = document.getElementById('usersError');
-        const usersContent = document.getElementById('usersContent');
-        const dashboardTab = document.getElementById('dashboardTab');
-        const usersTab = document.getElementById('usersTab');
-        const dashboardPane = document.getElementById('dashboard');
-        const usersPane = document.getElementById('users');
-        
-        // Current page for users pagination
-        let currentUsersPage = 1;
-        
-        // Function to fetch data from API with initData header
-        async function fetchWithAuth(endpoint) {
-            try {
-                const response = await fetch(endpoint, {
-                    headers: {
-                        'X-Telegram-Init-Data': webapp.initData
-                    }
-                });
-                
-                if (!response.ok) {
-                    const errorText = await response.text();
-                    throw new Error(`HTTP error! Status: ${response.status}, Message: ${errorText}`);
-                }
-                
-                return await response.json();
-            } catch (error) {
-                console.error('API Error:', error);
-                throw error;
-            }
-        }
-        
-        // Function to format dates
-        function formatDate(dateString) {
-            const date = new Date(dateString);
-            return date.toLocaleDateString('ru-RU', {
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit',
-                hour: '2-digit',
-                minute: '2-digit'
-            });
-        }
-        
-        // Function to format numbers
-        function formatNumber(num) {
-            return num.toLocaleString('ru-RU', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            });
-        }
-        
-        // Load dashboard statistics
-        async function loadStats() {
-            statsLoader.classList.remove('hidden');
-            statsError.classList.add('hidden');
-            statsContent.classList.add('hidden');
-            
-            try {
-                const data = await fetchWithAuth(`${API_BASE_URL}/panel-data`);
-                
-                // Populate statistics
-                document.getElementById('countUsers').textContent = data.count_users;
-                document.getElementById('totalBalance').textContent = formatNumber(data.total_users_balance);
-                document.getElementById('countAllGifts').textContent = data.count_all_gifts;
-                document.getElementById('countActiveGifts').textContent = data.count_active_gifts;
-                document.getElementById('countCompletedGifts').textContent = data.count_completed_gifts;
-                document.getElementById('tradingVolume').textContent = formatNumber(data.trading_volume);
-                document.getElementById('nestGifterBalance').textContent = formatNumber(data.nest_gifter_balance);
-                
-                statsContent.classList.remove('hidden');
-            } catch (error) {
-                statsError.textContent = `Ошибка загрузки статистики: ${error.message}`;
-                statsError.classList.remove('hidden');
-            } finally {
-                statsLoader.classList.add('hidden');
-            }
-        }
-        
-        // Load users list
-        async function loadUsers(page = 1) {
-            usersLoader.classList.remove('hidden');
-            usersError.classList.add('hidden');
-            usersContent.classList.add('hidden');
-            
-            try {
-                const offset = (page - 1) * ITEMS_PER_PAGE;
-                const data = await fetchWithAuth(`${API_BASE_URL}/users?limit=${ITEMS_PER_PAGE}&offset=${offset}`);
-                
-                // Update total count
-                document.getElementById('totalUsers').textContent = `Всего: ${data.total_count}`;
-                
-                // Clear table body
-                const tableBody = document.getElementById('usersTableBody');
-                tableBody.innerHTML = '';
-                
-                // Populate table
-                data.users.forEach(user => {
-                    const row = document.createElement('tr');
-                    row.className = 'hover:bg-gray-50 dark:hover:bg-gray-700';
-                    
-                    const usernameDisplay = user.username ? `@${user.username}` : (user.first_name || '—');
-                    const statusBadge = user.is_banned 
-                        ? `<span class="inline-block px-2 py-1 text-xs font-medium text-white bg-red-600 rounded">Забанен</span>` 
-                        : `<span class="inline-block px-2 py-1 text-xs font-medium text-white bg-green-600 rounded">Активен</span>`;
-                    
-                    row.innerHTML = `
-                        <td class="py-3 px-3">${user.id}</td>
-                        <td class="py-3 px-3">${usernameDisplay}</td>
-                        <td class="py-3 px-3">${formatNumber(user.balance)}</td>
-                        <td class="py-3 px-3">${user.referrals_count}</td>
-                        <td class="py-3 px-3">${formatDate(user.created_at)}</td>
-                        <td class="py-3 px-3">${statusBadge}</td>
-                    `;
-                    
-                    tableBody.appendChild(row);
-                });
-                
-                // Update pagination
-                updatePagination(data.total_count, page);
-                
-                usersContent.classList.remove('hidden');
-            } catch (error) {
-                usersError.textContent = `Ошибка загрузки пользователей: ${error.message}`;
-                usersError.classList.remove('hidden');
-            } finally {
-                usersLoader.classList.add('hidden');
-            }
-        }
-        
-        // Update pagination controls
-        function updatePagination(totalCount, currentPage) {
-            const totalPages = Math.ceil(totalCount / ITEMS_PER_PAGE);
-            const pagination = document.getElementById('usersPagination');
-            pagination.innerHTML = '';
-            
-            // Previous button
-            const prevLi = document.createElement('li');
-            prevLi.innerHTML = `
-                <a href="#" data-page="${currentPage - 1}" 
-                   class="${currentPage === 1 ? 'pointer-events-none opacity-50' : ''} 
-                          flex items-center justify-center h-8 leading-tight px-3 
-                          border border-gray-300 dark:border-gray-600 
-                          ${currentPage === 1 ? 'bg-gray-100 dark:bg-gray-700' : 'bg-white dark:bg-gray-800'} 
-                          text-gray-500 dark:text-gray-400 rounded-l-lg">
-                    Назад
-                </a>
-            `;
-            pagination.appendChild(prevLi);
-            
-            // Page numbers
-            let startPage = Math.max(1, currentPage - 2);
-            let endPage = Math.min(totalPages, startPage + 4);
-            
-            if (endPage - startPage < 4 && startPage > 1) {
-                startPage = Math.max(1, endPage - 4);
-            }
-            
-            for (let i = startPage; i <= endPage; i++) {
-                const pageLi = document.createElement('li');
-                pageLi.innerHTML = `
-                    <a href="#" data-page="${i}" 
-                       class="flex items-center justify-center h-8 leading-tight px-3 
-                              border border-gray-300 dark:border-gray-600
-                              ${i === currentPage 
-                                ? 'bg-tgbutton text-white' 
-                                : 'bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400'}">
-                        ${i}
-                    </a>
-                `;
-                pagination.appendChild(pageLi);
-            }
-            
-            // Next button
-            const nextLi = document.createElement('li');
-            nextLi.innerHTML = `
-                <a href="#" data-page="${currentPage + 1}" 
-                   class="${currentPage === totalPages ? 'pointer-events-none opacity-50' : ''} 
-                          flex items-center justify-center h-8 leading-tight px-3 
-                          border border-gray-300 dark:border-gray-600 
-                          ${currentPage === totalPages ? 'bg-gray-100 dark:bg-gray-700' : 'bg-white dark:bg-gray-800'} 
-                          text-gray-500 dark:text-gray-400 rounded-r-lg">
-                    Далее
-                </a>
-            `;
-            pagination.appendChild(nextLi);
-            
-            // Add click event listeners to pagination
-            const pageLinks = pagination.querySelectorAll('a');
-            pageLinks.forEach(link => {
-                link.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    if (!link.classList.contains('pointer-events-none')) {
-                        const newPage = parseInt(link.getAttribute('data-page'));
-                        currentUsersPage = newPage;
-                        loadUsers(newPage);
-                    }
-                });
-            });
-        }
-        
-        // Tab change event listeners
-        dashboardTab.addEventListener('click', () => {
-            // Update UI
-            dashboardTab.classList.add('active-tab', 'text-tgbutton', 'dark:text-tgbuttontext', 'border-t-2', 'border-tgbutton');
-            dashboardTab.classList.remove('text-gray-500', 'dark:text-gray-400');
-            usersTab.classList.remove('active-tab', 'text-tgbutton', 'dark:text-tgbuttontext', 'border-t-2', 'border-tgbutton');
-            usersTab.classList.add('text-gray-500', 'dark:text-gray-400');
-            
-            // Show/hide content
-            dashboardPane.classList.remove('hidden');
-            usersPane.classList.add('hidden');
-            
-            // Load data
-            loadStats();
-        });
-        
-        usersTab.addEventListener('click', () => {
-            // Update UI
-            usersTab.classList.add('active-tab', 'text-tgbutton', 'dark:text-tgbuttontext', 'border-t-2', 'border-tgbutton');
-            usersTab.classList.remove('text-gray-500', 'dark:text-gray-400');
-            dashboardTab.classList.remove('active-tab', 'text-tgbutton', 'dark:text-tgbuttontext', 'border-t-2', 'border-tgbutton');
-            dashboardTab.classList.add('text-gray-500', 'dark:text-gray-400');
-            
-            // Show/hide content
-            dashboardPane.classList.add('hidden');
-            usersPane.classList.remove('hidden');
-            
-            // Load data
-            loadUsers(currentUsersPage);
-        });
-        
-        // Initial load
-        document.addEventListener('DOMContentLoaded', () => {
-            // Load initial tab data
-            loadStats();
-        });
-    </script>
+  /* ───── Обзор ───── */
+  async function overview() {
+    const d = await api('/admin/overview?days=14');
+    const k = d.kpi;
+    const card = (l, v, s, unit) => `<div class="card kpi"><span class="l">${l}</span><span class="v num">${v}${unit ? `<small>${unit}</small>` : ''}</span><span class="s">${s}</span></div>`;
+    const max = Math.max(1, ...d.series.map((x) => x.volume));
+    const W = Math.max(320, Math.min(960, (document.getElementById('page').clientWidth || 640) - 80)), H = 200, padB = 26, bw = W / d.series.length;
+    const bars = d.series.map((x, i) => {
+      const h = Math.max(x.volume > 0 ? 4 : 0, (x.volume / max) * (H - padB - 8));
+      const today = i === d.series.length - 1;
+      const last = d.series.length - 1;
+      const label = (i % (W < 480 ? 4 : 3) === 0 && i < last - 1) || today ? new Date(x.day).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : '';
+      return `<g><title>${esc(x.day)}: ${fmt.format(x.volume)} TON, ${x.deals} deals</title><rect class="bar ${today ? 'today' : ''}" x="${i * bw + 6}" y="${H - padB - h}" width="${bw - 12}" height="${h}" rx="5"/><text x="${today ? W - 2 : i === 0 ? 2 : i * bw + bw / 2}" y="${H - 6}" text-anchor="${today ? 'end' : i === 0 ? 'start' : 'middle'}">${label}</text></g>`;
+    }).join('');
+    const total = d.series.reduce((s, x) => s + x.volume, 0), deals = d.series.reduce((s, x) => s + x.deals, 0);
+    const topMax = Math.max(1, ...d.top.map((x) => x.volume));
+    return head('Overview', 'Marketplace state right now', '<button class="ghost" data-refresh>Refresh</button>') +
+      `<div class="kpis">
+        ${card('Users', fmt.format(k.users), `<b>+${k.new_users_7d}</b> in the last 7 days`)}
+        ${card('Total balance', fmt.format(k.total_balance), 'held by all users', 'TON')}
+        ${card('Active listings', fmt.format(k.active_listings), `worth ${fmt.format(k.listings_value)} TON`)}
+        ${card('Gifts sold', fmt.format(k.sold), 'completed deals')}
+        ${card('Trading volume', fmt.format(k.volume), 'all time', 'TON')}
+        ${card('Restricted users', fmt.format(k.restricted_users), 'frozen or banned')}
+      </div>
+      <div class="cols">
+        <div class="card"><h2>Sales volume</h2><p class="sub num">${fmt.format(total)} TON and ${deals} deals in 14 days</p>
+          <svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${[0.25, 0.5, 0.75, 1].map((f) => `<line class="grid" x1="0" x2="${W}" y1="${(H - padB - 8) * (1 - f) + 4}" y2="${(H - padB - 8) * (1 - f) + 4}"/>`).join('')}${bars}</svg></div>
+        <div class="card"><h2>Top collections</h2><p class="sub">by volume</p>
+          <div class="rank">${d.top.length ? d.top.map((x) => `<div class="row"><span class="n">${esc(x.gift)}</span><span class="v num">${fmt.format(x.volume)} TON</span><span class="bar"><i style="width:${(x.volume / topMax) * 100}%"></i></span></div>`).join('') : '<div class="empty">No sales yet</div>'}</div></div>
+      </div>
+      <div class="card"><h2>Latest activity</h2><div class="list">${d.recent.length ? d.recent.map(dealRow).join('') : '<div class="empty">Nothing yet</div>'}</div></div>`;
+  }
+
+  const KIND = { BUY_GIFT: ['Purchase', 'buy'], SELL_GIFT: ['Listing', 'neutral'], UNLISTED_GIFT: ['Unlisted', 'neutral'], WITHDRAW: ['Withdrawal', 'wd'] };
+  function dealRow(x) {
+    const [label, cls] = KIND[x.type] || [x.type, 'neutral'];
+    return `<div class="item"><div class="ava sq">${esc((x.gift || '?')[0])}</div>
+      <div><div class="t">${esc(x.gift || 'Gift')} <span style="color:var(--text-3)">#${esc(x.gift_number ?? '')}</span></div><div class="m">${esc(name(x))} · ${when(x.created_at)}</div></div>
+      <div class="r"><div class="t num">${fmt.format(x.price)} TON</div><div class="m"><span class="tag ${cls}">${label}</span></div></div></div>`;
+  }
+
+  /* ───── Пользователи ───── */
+  const userRow = (u) => `<button class="item" data-user="${u.id}"><div class="ava">${u.photo_url ? `<img src="${esc(u.photo_url)}" alt="" onerror="this.remove()">` : initial(u)}</div>
+      <div><div class="t">${esc(name(u))}</div><div class="m">${u.username ? '@' + esc(u.username) + ' · ' : ''}${esc(u.purchases)} purchases · ${esc(u.gifts)} gifts</div></div>
+      <div class="r"><div class="t num">${fmt.format(u.balance)} TON</div><div class="m">${u.is_banned ? '<span class="tag wd">Banned</span>' : u.is_freezed ? '<span class="tag warn">Frozen</span>' : u.role === 'user' ? 'Joined ' + when(u.created_at).slice(0, 6) : esc(u.role)}</div></div></button>`;
+
+  async function users(reset = true) {
+    const st = S.users;
+    if (reset) st.items = [];
+    const d = await api(`/admin/users/search?q=${encodeURIComponent(st.q)}&sort=${st.sort}&limit=30&offset=${st.items.length}`);
+    st.items = st.items.concat(d.items); st.total = d.total;
+    return d;
+  }
+  function usersView() {
+    const st = S.users;
+    return head('Users', `${fmt.format(st.total)} total`) +
+      `<div class="bar"><label class="search">${ICON.search}<input id="q" placeholder="Name, username or ID" value="${esc(st.q)}" autocomplete="off"></label>
+        <div class="seg">${[['new', 'Newest'], ['balance', 'Balance'], ['spent', 'Spent']].map(([k, l]) => `<button data-sort="${k}" class="${st.sort === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+      <div class="card"><div class="list" id="ulist">${st.items.length ? st.items.map(userRow).join('') : '<div class="empty">No users found</div>'}</div>
+        ${st.items.length < st.total ? '<button class="ghost more" data-more="users">Show more</button>' : ''}</div>`;
+  }
+
+  function openUser(id) {
+    const u = S.users.items.find((x) => x.id == id); if (!u) return;
+    const isMe = id == S.me;
+    document.getElementById('sheetBody').innerHTML = `<div class="grip"></div>
+      <div class="who"><div class="ava">${u.photo_url ? `<img src="${esc(u.photo_url)}" alt="" onerror="this.remove()">` : initial(u)}</div>
+        <div><div class="t" style="font-size:18px">${esc(name(u))}</div><div class="m">${u.username ? '@' + esc(u.username) + ' · ' : ''}ID ${u.id}</div></div></div>
+      <div class="facts"><div><b class="num">${fmt.format(u.balance)}</b><span>Balance, TON</span></div><div><b class="num">${esc(u.gifts)}</b><span>Gifts owned</span></div><div><b class="num">${fmt.format(u.spent)}</b><span>Spent, TON</span></div></div>
+      <div class="acts">
+        <button class="btn" data-status="${u.id}" data-field="frozen" data-value="${!u.is_freezed}" ${isMe ? 'disabled' : ''}>${u.is_freezed ? 'Unfreeze' : 'Freeze'}</button>
+        <button class="btn danger" data-status="${u.id}" data-field="banned" data-value="${!u.is_banned}" ${isMe ? 'disabled' : ''}>${u.is_banned ? 'Unban' : 'Ban'}</button></div>
+      <p class="note">Joined ${when(u.created_at)}${u.role !== 'user' ? ' · role ' + esc(u.role) : ''}. Administrators cannot be restricted.</p>`;
+    document.getElementById('sheet').classList.add('open');
+  }
+
+  /* ───── Подарки ───── */
+  async function gifts(reset = true) {
+    const st = S.gifts; if (reset) st.items = [];
+    const d = await api(`/admin/gifts?state=${st.state}&limit=30&offset=${st.items.length}`);
+    st.items = st.items.concat(d.items); st.total = d.total;
+  }
+  function giftsView() {
+    const st = S.gifts;
+    const row = (x) => `<div class="item"><div class="ava sq">${esc((x.type || '?')[0])}</div>
+      <div><div class="t">${esc(x.type)} <span style="color:var(--text-3)">#${esc(x.number)}</span></div><div class="m">${esc(x.model_name || '')}${x.background_name ? ' · ' + esc(x.background_name) : ''} · seller ${esc(x.first_name || (x.username ? '@' + x.username : x.seller_id))}</div></div>
+      <div class="r"><div class="t num">${fmt.format(x.price)} TON</div><div class="m">${when(st.state === 'sold' ? x.completed_order_date : x.created_at)}</div></div></div>`;
+    return head('Gifts', `${fmt.format(st.total)} ${st.state === 'sold' ? 'sold' : 'listed now'}`) +
+      `<div class="seg">${[['active', 'On sale'], ['sold', 'Sold']].map(([k, l]) => `<button data-gstate="${k}" class="${st.state === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="card"><div class="list">${st.items.length ? st.items.map(row).join('') : '<div class="empty">Nothing here</div>'}</div>
+        ${st.items.length < st.total ? '<button class="ghost more" data-more="gifts">Show more</button>' : ''}</div>`;
+  }
+
+  /* ───── Сделки ───── */
+  async function deals(reset = true) {
+    const st = S.deals; if (reset) st.items = [];
+    const d = await api(`/admin/deals?kind=${st.kind}&limit=40&offset=${st.items.length}`);
+    st.items = st.items.concat(d.items); st.total = d.total;
+  }
+  function dealsView() {
+    const st = S.deals;
+    return head('Deals', `${fmt.format(st.total)} records`) +
+      `<div class="seg">${[['all', 'All'], ['BUY_GIFT', 'Purchases'], ['SELL_GIFT', 'Listings'], ['WITHDRAW', 'Withdrawals']].map(([k, l]) => `<button data-kind="${k}" class="${st.kind === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="card"><div class="list">${st.items.length ? st.items.map(dealRow).join('') : '<div class="empty">No records</div>'}</div>
+        ${st.items.length < st.total ? '<button class="ghost more" data-more="deals">Show more</button>' : ''}</div>`;
+  }
+
+  /* ───── Администраторы ───── */
+  async function adminsView() {
+    const d = await api('/admin/admins');
+    return head('Admins', `${d.items.length} people with access`) +
+      `<div class="card"><div class="list">${d.items.map((a) => `<div class="item"><div class="ava">${a.photo_url ? `<img src="${esc(a.photo_url)}" alt="" onerror="this.remove()">` : initial(a)}</div>
+        <div><div class="t">${esc(a.first_name || (a.username ? '@' + a.username : 'Not signed in yet'))}</div><div class="m">${a.username ? '@' + esc(a.username) + ' · ' : ''}ID ${a.id}</div></div>
+        <div class="r">${a.id == d.me ? '<span class="tag buy">You</span>' : '<span class="tag neutral">Admin</span>'}</div></div>`).join('')}</div></div>
+      <p class="note">Access is checked by Telegram ID on every request. To add an admin, add the ID to ADMIN_IDS on the server.</p>`;
+  }
+
+  /* ───── Управление ───── */
+  async function render() {
+    const page = document.getElementById('page');
+    page.innerHTML = '<div class="skel"></div><div class="kpis"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
+    try {
+      if (S.tab === 'overview') page.innerHTML = await overview();
+      if (S.tab === 'users') { await users(); page.innerHTML = usersView(); }
+      if (S.tab === 'gifts') { await gifts(); page.innerHTML = giftsView(); }
+      if (S.tab === 'deals') { await deals(); page.innerHTML = dealsView(); }
+      if (S.tab === 'admins') page.innerHTML = await adminsView();
+    } catch (e) { page.innerHTML = `<div class="card empty">Could not load data (${esc(e.message)}). <br><br><button class="ghost" data-refresh>Try again</button></div>`; }
+  }
+
+  document.addEventListener('click', async (ev) => {
+    const t = ev.target.closest('[data-tab],[data-refresh],[data-user],[data-sort],[data-gstate],[data-kind],[data-more],[data-close],[data-status]');
+    if (!t) return;
+    const d = t.dataset;
+    if (d.tab) { S.tab = d.tab; document.querySelectorAll('.nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === d.tab)); try { tg.HapticFeedback.selectionChanged(); } catch (e) {} return render(); }
+    if (d.refresh !== undefined) return render();
+    if (d.user) return openUser(d.user);
+    if (d.close !== undefined) return document.getElementById('sheet').classList.remove('open');
+    if (d.sort) { S.users.sort = d.sort; await users(); return (document.getElementById('page').innerHTML = usersView()); }
+    if (d.gstate) { S.gifts.state = d.gstate; await gifts(); return (document.getElementById('page').innerHTML = giftsView()); }
+    if (d.kind) { S.deals.kind = d.kind; await deals(); return (document.getElementById('page').innerHTML = dealsView()); }
+    if (d.more) {
+      const f = { users, gifts, deals }[d.more], v = { users: usersView, gifts: giftsView, deals: dealsView }[d.more];
+      await f(false); return (document.getElementById('page').innerHTML = v());
+    }
+    if (d.status) {
+      const who = S.users.items.find((x) => x.id == d.status), field = d.field, value = d.value === 'true';
+      const verb = (field === 'frozen' ? (value ? 'Freeze' : 'Unfreeze') : (value ? 'Ban' : 'Unban')) + ' ' + name(who) + '?';
+      const ok = tg && tg.showConfirm ? await new Promise((r) => tg.showConfirm(verb, r)) : confirm(verb);
+      if (!ok) return;
+      try {
+        const res = await api(`/admin/users/${d.status}/status`, { method: 'POST', body: JSON.stringify({ [field]: value }) });
+        who.is_freezed = res.is_freezed; who.is_banned = res.is_banned;
+        document.getElementById('sheet').classList.remove('open');
+        document.getElementById('page').innerHTML = usersView();
+      } catch (e) { try { tg.showAlert('Not allowed: ' + e.message); } catch (x) { alert('Not allowed'); } }
+    }
+  });
+  let timer;
+  document.addEventListener('input', (ev) => {
+    if (ev.target.id !== 'q') return;
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      S.users.q = ev.target.value.trim(); await users();
+      const el = document.getElementById('ulist'); if (el) el.innerHTML = S.users.items.length ? S.users.items.map(userRow).join('') : '<div class="empty">No users found</div>';
+      document.querySelector('.head p').textContent = fmt.format(S.users.total) + ' total';
+    }, 300);
+  });
+
+  (async function boot() {
+    const id = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id;
+    if (!tg || !tg.initData) { root.innerHTML = '<div class="lock"><div><h1>Open from Telegram</h1>This panel works inside the Orbio bot.</div></div>'; return; }
+    S.me = id;
+    root.innerHTML = shell('');
+    try { await api('/admin/admins'); } catch (e) {
+      root.innerHTML = `<div class="lock"><div><h1>No access</h1>Your Telegram ID ${esc(id)} is not in the administrators list.</div></div>`; return;
+    }
+    render();
+  })();
+})();
+</script>
 </body>
-</html> 
+</html>

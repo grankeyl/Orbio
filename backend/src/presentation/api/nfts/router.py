@@ -32,6 +32,20 @@ async def get_nfts() -> any:
     """Get nfts"""
     gifts = await read_nfts_from_redis()
     if not gifts:
-        pass
-    else:
-        return gifts
+        return None
+    # Фронтенду нужны только название коллекции, модели (имя и редкость) и floor.
+    # Полный ответ весил ~15 МБ (фоны, символы, emoji), поэтому отдаём урезанный.
+    return [
+        {
+            "type": item.get("type"),
+            "floor": item.get("floor"),
+            "info": {
+                "gift": {"name": item["info"]["gift"]["name"], "id": item["info"]["gift"].get("id")},
+                "models": [
+                    {k: m.get(k) for k in ("name", "rarity", "rarityPermille")}
+                    for m in item["info"].get("models", [])
+                ],
+            },
+        }
+        for item in gifts
+    ]

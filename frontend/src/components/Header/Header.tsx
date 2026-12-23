@@ -10,6 +10,7 @@ import Style from "./Header.module.scss";
 
 import DisconnectModal from "./Components/Disconnect/Disconnect";
 
+import SmartImage from "@/components/SmartImage/SmartImage";
 const Header: FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -52,7 +53,7 @@ const Header: FC = () => {
       <div className={Style.HeaderInner}>
 
         <div className={Style.HeaderInnerImage} onClick={() => navigate("/profile")}>
-          <img src={meData.photo_url} alt="" />
+          <SmartImage fallback="/default-avatar.svg" priority src={meData.photo_url} alt="" />
         </div>
 
         {!userFriendlyAddress ? (

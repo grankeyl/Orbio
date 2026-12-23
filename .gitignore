@@ -23,3 +23,12 @@ venv
 *.njsproj
 *.sln
 *.sw?
+# secrets & runtime state
+.env
+backend/.env
+deploy/
+*.session
+*.session-journal
+backend/src/logs/
+__pycache__/
+*.pyc

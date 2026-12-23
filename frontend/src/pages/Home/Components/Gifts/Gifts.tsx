@@ -1,4 +1,4 @@
-import { FC, useEffect, useState } from "react";
+import { CSSProperties, FC } from "react";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 import { useAppStore } from "@/stores/app.store";
@@ -9,18 +9,22 @@ import { validateBalance } from "@/utils/app";
 
 import Styles from "./Gifts.module.scss";
 
-import LoadingItems from "@/components/LoadingItems/LoadingItems";
-// import NotFound from "@/components/NotFound/NotFound";
+import SkeletonGrid from "@/components/SkeletonGrid/SkeletonGrid";
+import NotFound from "@/components/NotFound/NotFound";
+import SmartImage from "@/components/SmartImage/SmartImage";
 
 interface GiftsProps {
   gifts?: any[];
+  isLoaded?: boolean;
 }
 
-const Gifts: FC<GiftsProps> = ({ gifts = [] }) => {
+const Gifts: FC<GiftsProps> = ({ gifts = [], isLoaded = true }) => {
   const navigate = useNavigate();
   const { meData, favoritesGifts, setFavoritesGifts } = useAppStore();
+  const cardStyle = (gift: any, i: number) => ({
+    animationDelay: `${Math.min(i % 20, 10) * 45}ms`,
+  }) as CSSProperties;
 
-  const [isLoading, setIsLoading] = useState(true);
 
   const handleFavorite = (gift: any) => {
     const isFavorite = favoritesGifts.find((item: any) => item.id === gift.id);
@@ -34,26 +38,21 @@ const Gifts: FC<GiftsProps> = ({ gifts = [] }) => {
     setFavoritesGifts([...favoritesGifts, gift]);
   };
 
-  useEffect(() => {
-    setTimeout(() => {
-      setIsLoading(false);
-    }, 300);
-  }, [gifts]);
-
   const handleNavigate = (id: number) => {
     navigate(`/gift/${id}`);
   };
 
   return (
     <div className={Styles.Gifts}>
-      {isLoading && <LoadingItems title="Loading gifts..." />}
+      {!isLoaded && <SkeletonGrid />}
 
       <div className={Styles.GiftsInner}>
-        {!isLoading && gifts.length > 0 && (
+        {isLoaded && gifts.length > 0 && (
           gifts.map((gift, i) => (
             <div
               key={i}
               className={Styles.GiftsInnerItem}
+              style={cardStyle(gift, i)}
             >
               <div className={Styles.GiftsInnerItemCover}>
                 {meData.id !== gift.seller_id && (
@@ -67,7 +66,12 @@ const Gifts: FC<GiftsProps> = ({ gifts = [] }) => {
                   </div>
                 )}
                 <div className={Styles.GiftsInnerItemCoverImage} onClick={() => handleNavigate(gift.id)}>
-                  <img src={getGiftImage(gift.type, gift.number)} alt="" />
+                  <SmartImage
+                    src={getGiftImage(gift.type, gift.number)}
+                    placeholder={getGiftImage(gift.type, gift.number, "small")}
+                    alt={gift.type}
+                    priority={i < 4}
+                  />
                 </div>
               </div>
               <div className={Styles.GiftsInnerItemInfo} onClick={() => handleNavigate(gift.id)}>
@@ -78,6 +82,12 @@ const Gifts: FC<GiftsProps> = ({ gifts = [] }) => {
                   <p>#{gift.number}</p>
                 </div>
               </div>
+              {gift.model_name && (
+                <div className={Styles.GiftsInnerItemModel} onClick={() => handleNavigate(gift.id)}>
+                  <p>{gift.model_name}</p>
+                  {gift.model !== undefined && gift.model !== null && <span>{gift.model}%</span>}
+                </div>
+              )}
               <div className={Styles.GiftsInnerItemButtons} onClick={() => handleNavigate(gift.id)}>
                 <div className={Styles.GiftsInnerItemButtonsButton}>
                   <button>
@@ -91,8 +101,7 @@ const Gifts: FC<GiftsProps> = ({ gifts = [] }) => {
         )}
       </div>
 
-      {/* {!isLoading && gifts.length === 0 && <NotFound title="Gifts not found!" />} */}
-      {!isLoading && gifts.length === 0 && <LoadingItems title="Loading gifts..." />}
+      {isLoaded && gifts.length === 0 && <NotFound title="Gifts not found!" />}
     </div>
   );
 };

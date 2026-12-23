@@ -173,7 +173,8 @@ class MarketGateway(OrderSaver, OrderReader):
         total_count = res_all.scalar_one()
 
         # Count completed orders
-        stmt_completed = select(func.count(Order.id)).where(Order.is_completed == True)
+        # продано = есть дата завершения сделки (флаг is_completed при покупке не ставится)
+        stmt_completed = select(func.count(Order.id)).where(Order.completed_order_date.is_not(None))
         res_completed = await self._session.execute(stmt_completed)
         completed_count = res_completed.scalar_one()
 
@@ -185,7 +186,7 @@ class MarketGateway(OrderSaver, OrderReader):
         return total_count, completed_count, active_count
 
     async def get_total_trading_volume(self) -> float:
-        stmt = select(func.sum(Order.price)).where(Order.is_completed == True)
+        stmt = select(func.sum(Order.price)).where(Order.completed_order_date.is_not(None))
         result = await self._session.execute(stmt)
         volume = result.scalar_one_or_none()
         return volume if volume is not None else 0.0

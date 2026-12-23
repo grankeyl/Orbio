@@ -12,6 +12,7 @@
     "@emotion/is-prop-valid": "latest",
     "@hookform/resolvers": "^3.9.1",
     "@lottiefiles/react-lottie-player": "^3.6.0",
+    "@phosphor-icons/react": "^2.1.7",
     "@redux-devtools/extension": "^3.3.0",
     "@tonconnect/ui-react": "^2.0.9",
     "@twa-dev/sdk": "^8.0.2",

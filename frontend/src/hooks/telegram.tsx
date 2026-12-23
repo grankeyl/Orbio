@@ -2,11 +2,13 @@ import WebApp from '@twa-dev/sdk';
 
 export const TelegramModule = {
   async initMiniApp() {
-    WebApp.backgroundColor = '#100B0D';
-    WebApp.requestWriteAccess();
-    WebApp.disableVerticalSwipes();
-    WebApp.ready();
-    WebApp.expand();
+    // Каждый вызов отдельно: в старых клиентах Telegram (и вне Telegram) часть методов не поддерживается
+    const safe = (fn: () => void) => { try { fn(); } catch { /* метод недоступен в этой версии */ } };
+    safe(() => { WebApp.backgroundColor = '#100B0D'; });
+    safe(() => WebApp.requestWriteAccess());
+    safe(() => WebApp.disableVerticalSwipes());
+    safe(() => WebApp.ready());
+    safe(() => WebApp.expand());
   },
 
   initDataRaw() {

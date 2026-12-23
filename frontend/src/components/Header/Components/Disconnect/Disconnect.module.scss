@@ -20,7 +20,7 @@
     top: 55px;
     right: 0;
     z-index: 10;
-    background: $color-surface-tertiary;
+    @include glass-panel;
     border-radius: 27px;
     animation: fadeInUp 0.4s ease-out;
     padding: 13px 16px;
@@ -149,3 +149,7 @@
         }
     }
 }
+
+// курсор-рука на нажимаемых блоках
+.Disconnect { cursor: pointer; }
+.DisconnectInnerI { cursor: pointer; }

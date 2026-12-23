@@ -1,37 +1,43 @@
 //@ts-nocheck
-
+// Иконки: набор Phosphor (MIT, https://phosphoricons.com), один стиль и толщина по всему приложению.
+// Иконки залиты через fill, поэтому старые стили (path { fill: ... }) продолжают красить их как раньше.
+// Логотип TON остаётся своим (это бренд, а не иконка).
 import TonWhite from '@/assets/icons/ton-white.svg';
-import Store from '@/assets/icons/store.svg';
-import Gift from '@/assets/icons/gift.svg';
-import Graph from '@/assets/icons/graph.svg';
-import Profile from '@/assets/icons/profile.svg';
-import Chevrone from '@/assets/icons/chevrone.svg';
-import Hashtag from '@/assets/icons/hashtag.svg';
-import Search from '@/assets/icons/search.svg';
-import Heart from '@/assets/icons/heart.svg';
-import Done from '@/assets/icons/done.svg';
-import Share from '@/assets/icons/share.svg';
-import Close from '@/assets/icons/close.svg';
-import Pen from '@/assets/icons/pen.svg';
-import Network from '@/assets/icons/network.svg';
-import Remove from '@/assets/icons/remove.svg';
-import Add from '@/assets/icons/add.svg';
-import Copy from '@/assets/icons/copy.svg';
+import {
+  Storefront,
+  Gift,
+  ChartLineUp,
+  UserCircle,
+  CaretDown,
+  Hash,
+  MagnifyingGlass,
+  Heart,
+  Check,
+  Export,
+  X,
+  PencilSimple,
+  Globe,
+  Minus,
+  Plus,
+  Copy,
+} from '@phosphor-icons/react';
+
+const base = { className: 'kit-icon', weight: 'regular' as const };
 
 export const TonWhiteIcon = () => <TonWhite className="kit-icon" />;
-export const StoreIcon = () => <Store className="kit-icon" />;
-export const GiftIcon = () => <Gift className="kit-icon" />;
-export const GraphIcon = () => <Graph className="kit-icon" />;
-export const ProfileIcon = () => <Profile className="kit-icon" />;
-export const ChevroneIcon = () => <Chevrone className="kit-icon" />;
-export const HashtagIcon = () => <Hashtag className="kit-icon" />;
-export const SearchIcon = () => <Search className="kit-icon" />;
-export const HeartIcon = () => <Heart className="kit-icon" />;
-export const DoneIcon = () => <Done className="kit-icon" />;
-export const ShareIcon = () => <Share className="kit-icon" />;
-export const CloseIcon = () => <Close className="kit-icon" />;
-export const PenIcon = () => <Pen className="kit-icon" />;
-export const NetworkIcon = () => <Network className="kit-icon" />;
-export const RemoveIcon = () => <Remove className="kit-icon" />;
-export const AddIcon = () => <Add className="kit-icon" />;
-export const CopyIcon = () => <Copy className="kit-icon" />;
+export const StoreIcon = () => <Storefront {...base} />;
+export const GiftIcon = () => <Gift {...base} />;
+export const GraphIcon = () => <ChartLineUp {...base} />;
+export const ProfileIcon = () => <UserCircle {...base} />;
+export const ChevroneIcon = () => <CaretDown {...base} weight="bold" />;
+export const HashtagIcon = () => <Hash {...base} />;
+export const SearchIcon = () => <MagnifyingGlass {...base} />;
+export const HeartIcon = () => <Heart {...base} />;
+export const DoneIcon = () => <Check {...base} weight="bold" />;
+export const ShareIcon = () => <Export {...base} />;
+export const CloseIcon = () => <X {...base} weight="bold" />;
+export const PenIcon = () => <PencilSimple {...base} />;
+export const NetworkIcon = () => <Globe {...base} />;
+export const RemoveIcon = () => <Minus {...base} weight="bold" />;
+export const AddIcon = () => <Plus {...base} weight="bold" />;
+export const CopyIcon = () => <Copy {...base} />;

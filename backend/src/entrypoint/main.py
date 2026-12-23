@@ -1,5 +1,8 @@
-from asyncio import create_task, get_event_loop
+from asyncio import create_task, get_event_loop, sleep
 import logging
+import os
+
+import httpx
 
 from aiogram import Bot
 from dishka import make_async_container
@@ -21,7 +24,16 @@ from src.presentation.client.handlers.setup import setup_client_handlers
 def get_fastapi_app() -> FastAPI:
     config = Config()
     bot = get_bot(config.bot.BOT_TOKEN)
-    client = Client("client", config.bot.API_ID, config.bot.API_HASH, workdir="src")
+    # На хостингах без постоянного диска (Render) сессия передаётся строкой через env
+    session_string = os.environ.get("PYROGRAM_SESSION_STRING") or None
+    client = Client(
+        "client",
+        config.bot.API_ID,
+        config.bot.API_HASH,
+        workdir="src",
+        session_string=session_string,
+        in_memory=bool(session_string),
+    )
     bot_task = None
     # if config.app.PROD:
     setup_client_handlers(client)
@@ -37,6 +49,12 @@ def get_fastapi_app() -> FastAPI:
                 logging.info("Queue processing started")
             except Exception as e:
                 logging.error(f"Error starting queue processing: {e}")
+
+        # Render free засыпает после 15 минут без входящих запросов —
+        # пингуем свой публичный URL, чтобы бот и очереди не останавливались
+        external_url = os.environ.get("RENDER_EXTERNAL_URL")
+        if external_url:
+            create_task(keep_alive(f"{external_url}/health"))
 
         # Start the bot
         logging.info("Starting bot")
@@ -80,6 +98,20 @@ def get_fastapi_app() -> FastAPI:
     setup_middlewares(app, config, bot)
     setup_routers(app)
 
+    @app.get("/health", include_in_schema=False)
+    async def health() -> dict[str, str]:
+        return {"status": "ok"}
+
     return app
+
+
+async def keep_alive(url: str, interval: int = 600) -> None:
+    async with httpx.AsyncClient(timeout=30) as http:
+        while True:
+            await sleep(interval)
+            try:
+                await http.get(url)
+            except Exception as e:
+                logging.warning(f"Keep-alive ping failed: {e}")
 
 app = get_fastapi_app()

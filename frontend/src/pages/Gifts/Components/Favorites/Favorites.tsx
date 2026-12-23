@@ -7,6 +7,7 @@ import { getGiftImage } from "@/utils/gift";
 import Styles from "./Favorites.module.scss";
 import NotFound from "@/components/NotFound/NotFound";
 
+import SmartImage from "@/components/SmartImage/SmartImage";
 const Favorites: FC = () => {
   const navigate = useNavigate();
 
@@ -45,8 +46,9 @@ const Favorites: FC = () => {
                 <CloseIcon />
               </div>
               <div className={Styles.FavoritesInnerItemCoverImage}>
-                <img
+                <SmartImage
                   src={getGiftImage(gift.type, gift.number)}
+                    placeholder={getGiftImage(gift.type, gift.number, "small")}
                   alt={gift.model_name}
                 />
               </div>

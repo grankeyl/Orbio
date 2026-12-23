@@ -1,3 +1,5 @@
+@use './variables' as *;
+
 $h4-font-size: 24px;
 $h4-font-weight: 500;
 
@@ -85,7 +87,54 @@ $caption-font-weight: 500;
   border-radius: 50px;
   gap: 5px;
 
+  // Кнопки плоские: стекло оставлено только на меню, панелях и модальных окнах.
+  // Цвет кнопки задаётся там, где миксин подключён, поэтому расцветка Orbio сохраняется.
+  position: relative;
+  isolation: isolate;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
   span {
     @include subtittle;
   }
+}
+
+// Стеклянное поле: селекторы, карточки, плашки (как в MemGift, цвета Orbio, без градиентов)
+@mixin glass-field {
+  background: $color-surface;
+  box-shadow: $glass-shadow-2; // грани MemGift вместо обводки
+}
+
+// Стеклянная панель: выпадающие списки и модальные окна
+@mixin glass-panel {
+  background: color-mix(in srgb, $color-surface-tertiary 94%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+// Поле ввода с рамкой (Price from/to, поиск по номеру)
+@mixin glass-outline {
+  background: transparent;
+}
+
+
+// Liquid Glass из MemGift: полупрозрачная поверхность, размытие с насыщенностью и стеклянные грани.
+// Не вешать на элементы, внутри которых есть absolute-выпадашки (blur делает их «контейнером»).
+@mixin liquid-glass($base: $color-surface, $amount: 55%) {
+  background-color: color-mix(in srgb, $base $amount, transparent);
+  -webkit-backdrop-filter: blur(13px) saturate(140%);
+  backdrop-filter: blur(13px) saturate(140%);
+  box-shadow: $glass-shadow;
 }

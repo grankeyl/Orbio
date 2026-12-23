@@ -28,3 +28,15 @@ export const activity = async (payload: {
     throw new Error("Get activity failed");
   }
 }
+
+// История текущего пользователя (покупки, выставления, выводы)
+export const myHistory = async () => {
+  try {
+    const tokenBearer = Cookies.get("token");
+    if (!tokenBearer) return { type: "error", status: 401 };
+    const response = await api.get('/history', { headers: { Authorization: `${tokenBearer}` } });
+    if (response.status === 200) return { type: "success", data: response.data };
+  } catch (e: any) {
+    return { type: "error" };
+  }
+};

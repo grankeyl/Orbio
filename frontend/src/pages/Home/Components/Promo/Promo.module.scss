@@ -1,0 +1,190 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+@keyframes artFront {
+    0%, 100% { transform: translate(0, 0) rotate(-6deg); }
+    50% { transform: translate(0, -7px) rotate(-3deg); }
+}
+
+@keyframes artBack {
+    0%, 100% { transform: translate(0, 0) rotate(10deg) scale(.78); }
+    50% { transform: translate(0, 5px) rotate(13deg) scale(.78); }
+}
+
+@keyframes textIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+.Promo {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    &Track {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        border-radius: 28px;
+        -webkit-overflow-scrolling: touch;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    &Dots {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+
+        & span {
+            width: 6px;
+            height: 6px;
+            border-radius: 6px;
+            background: $color-text-tint;
+            transition: width .35s cubic-bezier(.22, 1, .36, 1), background .3s ease;
+
+            &.Active {
+                width: 20px;
+                background: $color-text;
+            }
+        }
+    }
+}
+
+.Slide {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    height: 156px;
+    border-radius: 28px;
+    padding: 20px;
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    isolation: isolate;
+
+    &Pink { background: $color-primary; --ring: rgba(255, 255, 255, 0.12); --chip: rgba(0, 0, 0, 0.18); }
+    &Plum { background: #4A2233; --ring: rgba(203, 62, 107, 0.28); --chip: rgba(255, 255, 255, 0.10); }
+    &Ink { background: $color-surface-secondary; --ring: rgba(255, 255, 255, 0.07); --chip: rgba(255, 255, 255, 0.08); }
+
+    // декоративные круги вместо свечения
+    &Ring {
+        position: absolute;
+        right: -40px;
+        top: -50px;
+        width: 230px;
+        height: 230px;
+        border-radius: 50%;
+        background: var(--ring);
+        z-index: -1;
+    }
+
+    &RingSmall {
+        position: absolute;
+        right: 120px;
+        bottom: -60px;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: var(--ring);
+        z-index: -1;
+    }
+
+    &Text {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        z-index: 1;
+
+        h3 {
+            font-size: 25px;
+            font-weight: 800;
+            line-height: 1.02;
+            letter-spacing: -0.025em;
+            color: #fff;
+            white-space: pre-line;
+        }
+    }
+
+    &.Current &Text > * {
+        animation: textIn .5s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    &.Current &Text h3 { animation-delay: .05s; }
+    &.Current &Action { animation-delay: .1s; }
+
+    &Tag {
+        align-self: flex-start;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.8);
+        padding: 4px 9px;
+        border-radius: 20px;
+        background: var(--chip);
+    }
+
+    &Action {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 32px;
+        padding: 0 12px 0 14px;
+        border-radius: 32px;
+        background: #fff;
+        color: #16090E;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    &Art {
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 168px;
+        pointer-events: none;
+
+        & img {
+            position: absolute;
+            object-fit: contain;
+            background: transparent !important;
+            filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.28));
+        }
+
+        &Front {
+            width: 128px;
+            height: 128px;
+            right: 18px;
+            bottom: 6px;
+            animation: artFront 5s ease-in-out infinite;
+            z-index: 2;
+        }
+
+        &Back {
+            width: 128px;
+            height: 128px;
+            right: -26px;
+            top: -18px;
+            animation: artBack 6s ease-in-out infinite;
+            z-index: 1;
+            opacity: .95;
+        }
+    }
+}
+
+
+// курсор-рука на нажимаемых блоках
+.Current { cursor: pointer; }
+.Slide { cursor: pointer; }

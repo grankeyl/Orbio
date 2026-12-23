@@ -5,6 +5,7 @@ import { CloseIcon } from "@/components/Icons";
 import Styles from "./Error.module.scss";
 
 
+import ModalPortal from "@/components/ModalPortal";
 interface ErrorProps {
   isActive: boolean;
   onToggle: () => void;
@@ -13,7 +14,7 @@ interface ErrorProps {
 
 const Error: FC<ErrorProps> = ({ isActive, onToggle, text }) => {
   return (
-    <div className={cn(Styles.Error, isActive && Styles.Active)}>
+    <ModalPortal><div className={cn(Styles.Error, isActive && Styles.Active)}>
       <div className={Styles.ErrorClose} onClick={onToggle}>
         <CloseIcon />
       </div>
@@ -36,7 +37,7 @@ const Error: FC<ErrorProps> = ({ isActive, onToggle, text }) => {
         </div>
 
       </div>
-    </div>
+    </div></ModalPortal>
   )
 }
 

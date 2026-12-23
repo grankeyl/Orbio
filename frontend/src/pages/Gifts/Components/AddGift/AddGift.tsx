@@ -6,6 +6,7 @@ import { TelegramModule } from "@/hooks/telegram";
 import Styles from "./AddGift.module.scss";
 
 
+import ModalPortal from "@/components/ModalPortal";
 interface AddGiftProps {
   isActive: boolean;
   onToggle: () => void;
@@ -19,7 +20,7 @@ const AddGift: FC<AddGiftProps> = ({ isActive, onToggle }) => {
   };
 
   return (
-    <div className={cn(Styles.AddGift, isActive && Styles.Active)}>
+    <ModalPortal><div className={cn(Styles.AddGift, isActive && Styles.Active)}>
       <div className={Styles.AddGiftClose} onClick={onToggle}>
         <CloseIcon />
       </div>
@@ -59,7 +60,7 @@ const AddGift: FC<AddGiftProps> = ({ isActive, onToggle }) => {
         </div>
 
       </div>
-    </div>
+    </div></ModalPortal>
   )
 }
 

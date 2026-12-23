@@ -78,6 +78,17 @@ export const buyGift = async (payload: {
       }
     }
   } catch (e: any) {
-    throw new Error("Buy gift failed");
+    const detail = e?.response?.data?.detail;
+    throw new Error(typeof detail === "string" ? detail : "Buy gift failed");
   }
 }
+
+// Floor и число лотов по коллекциям (из активных лотов Orbio)
+export const floors = async () => {
+  try {
+    const response = await api.get('/market/floors');
+    if (response.status === 200) return { type: "success", data: response.data };
+  } catch (e: any) {
+    return { type: "error" };
+  }
+};

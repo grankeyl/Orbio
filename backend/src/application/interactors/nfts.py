@@ -55,15 +55,15 @@ class NftsInteractor:
             "Accept": "application/json, text/plain, */*",
             "Accept-Encoding": "identity",
             "Accept-Language": "ru",
-            "Authorization": f"tma {config.sites.PORTAL_AUTHORIZATION}",
             "Cache-Control": "no-cache",
             "Pragma": "no-cache",
-            "Referer": "https://portals-market.com/",
+            "Referer": "https://portal-market.com/",
             "User-Agent": "Mozilla/5.0 ..."
         }
 
         async with httpx.AsyncClient(timeout=timeout, headers=headers) as client:
-            response = await client.get("https://portals-market.com/api/collections/floors")
+            # старый домен portals-market.com не отвечает; floors у Portals публичные на portal-market.com
+            response = await client.get("https://portal-market.com/api/collections/floors")
             response.raise_for_status()
             floors = response.json()
 

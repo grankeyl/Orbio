@@ -1,0 +1,53 @@
+# Render Blueprint: бэкенд (Docker), фронтенд (статика) и Redis — всё на free-плане.
+# Postgres живёт в Neon (бесплатный план Render удаляет базу через 30 дней).
+# Секреты бэкенда не хранятся здесь — их вставляют в Render → orbio-api → Environment.
+services:
+  - type: web
+    name: orbio-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./docker/Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: orbio-redis
+          property: connectionString
+
+  - type: web
+    name: orbio-web
+    runtime: static
+    region: frankfurt
+    rootDir: frontend
+    buildCommand: npm install && npx vite build
+    staticPublishPath: dist
+    autoDeploy: true
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_APP_API_URL
+        value: https://orbio-api.onrender.com
+      - key: VITE_APP_API_NFTS_URL
+        value: https://api.changes.tg
+      - key: VITE_APP_NAME
+        value: Orbio
+      - key: VITE_APP_BOT
+        value: "@OrbioMarketBot"
+      - key: VITE_APP_USERBOT
+        value: "@OrbioMarket"
+      # перекрывает тестовую initData из .env.production — в проде вход только из Telegram
+      - key: VITE_APP_INIT_DATA
+        value: "none"
+
+  - type: keyvalue
+    name: orbio-redis
+    plan: free
+    region: frankfurt
+    maxmemoryPolicy: noeviction
+    ipAllowList: []

@@ -1,9 +1,8 @@
 name: Deploy
 
 on:
-  push:
-    branches:
-      - main
+  # Старый деплой по SSH на VPS отключён — прод теперь на Render (render.yaml)
+  workflow_dispatch:
 
 jobs:
   deploy:

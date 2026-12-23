@@ -20,7 +20,56 @@
         flex-direction: column;
         justify-content: space-between;
         align-items: center;
-        padding: 0 11px;
-        gap: 18px;
+        padding: 0 16px;
+        gap: 14px;
+    }
+}
+
+.HomeSection {
+    width: 100%;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 6px 2px 0;
+
+    & h2 {
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: $color-text;
+    }
+
+    & span {
+        font-size: 15px;
+        font-weight: 500;
+        color: $color-text-focus;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+
+.HomeError {
+    width: 100%;
+    padding: 48px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+
+    & p {
+        font-size: 16px;
+        color: $color-text-focus;
+    }
+
+    & button {
+        @include mixin-button;
+        height: 44px;
+        padding: 0 24px;
+        background: $color-primary;
+
+        & span, & {
+            color: #fff;
+            font-weight: 600;
+        }
     }
 }

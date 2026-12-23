@@ -9,6 +9,7 @@ import * as userApi from "@/api/services/user.service";
 import Styles from "./SellMarket.module.scss";
 
 
+import ModalPortal from "@/components/ModalPortal";
 interface SellMarketProps {
   isActive: boolean;
   onToggle: () => void;
@@ -50,7 +51,7 @@ const SellMarket: FC<SellMarketProps> = ({ isActive, onToggle, selectedGift, rem
   }
 
   return (
-    <div className={cn(Styles.SellMarket, isActive && Styles.Active)}>
+    <ModalPortal><div className={cn(Styles.SellMarket, isActive && Styles.Active)}>
       <div className={Styles.SellMarketClose} onClick={onToggle}>
         <CloseIcon />
       </div>
@@ -94,7 +95,7 @@ const SellMarket: FC<SellMarketProps> = ({ isActive, onToggle, selectedGift, rem
         </div>
 
       </div>
-    </div>
+    </div></ModalPortal>
   )
 }
 

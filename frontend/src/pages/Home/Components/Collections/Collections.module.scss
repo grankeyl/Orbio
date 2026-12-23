@@ -1,0 +1,87 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.Collections {
+    width: calc(100% + 32px);
+    margin: 0 -16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    &Track {
+        display: flex;
+        gap: 8px;
+        padding: 2px 16px;
+        width: max-content;
+    }
+}
+
+.Tile {
+    width: 70px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &Art {
+        width: 70px;
+        height: 70px;
+        border-radius: 22px;
+        background: $color-surface;
+        box-shadow: $glass-shadow-2; // грани MemGift вместо обводки
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: $color-text-secondary;
+        transition: transform .2s cubic-bezier(.22, 1, .36, 1), box-shadow .2s ease, background .2s ease;
+
+        & img {
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+            background: transparent !important;
+            transition: transform .3s cubic-bezier(.22, 1, .36, 1);
+        }
+    }
+
+    &Name {
+        width: 100%;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.2;
+        text-align: center;
+        color: $color-text-focus;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: color .2s ease;
+    }
+
+    &:active &Art {
+        transform: scale(.94);
+    }
+
+    &.Active &Art {
+        background: rgba($color-primary, 0.14);
+        box-shadow: inset 0 0 0 2px $color-primary;
+        color: $color-text;
+
+        & img {
+            transform: scale(1.08);
+        }
+    }
+
+    &.Active &Name {
+        color: $color-text;
+    }
+}

@@ -6,6 +6,7 @@ import * as userApi from "@/api/services/user.service";
 import Styles from "./Friends.module.scss";
 import NotFound from "@/components/NotFound/NotFound";
 
+import SmartImage from "@/components/SmartImage/SmartImage";
 const Friends: FC = () => {
   const { meData } = useAppStore();
 
@@ -39,7 +40,7 @@ const Friends: FC = () => {
               <div className={Styles.FriendsInnerItemsItem} key={ref.id}>
                 <div className={Styles.FriendsInnerItemsItemCover}>
                   <div className={Styles.FriendsInnerItemsItemCoverImage}>
-                    <img src={ref.photo_url || "/default-avatar.svg"} alt={ref.first_name || "Friend"} />
+                    <SmartImage fallback="/default-avatar.svg" src={ref.photo_url || "/default-avatar.svg"} alt={ref.first_name || "Friend"} />
                   </div>
                 </div>
                 <div className={Styles.FriendsInnerItemsItemInfo}>

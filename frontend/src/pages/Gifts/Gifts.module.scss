@@ -114,7 +114,7 @@
             height: 48px;
             display: flex;
             gap: 10px;
-            background: $color-surface;
+            @include glass-field;
             border-radius: 50px;
 
             &Item {
@@ -125,7 +125,7 @@
                 gap: 10px;
                 padding: 10px 16px;
                 border-radius: 50px;
-                background: $color-surface;
+                background: transparent;
                 transition: background .35s ease-out;
 
                 &.Active {
@@ -160,7 +160,7 @@
         &AddGift {
             width: 100%;
             height: 102px;
-            background: $color-surface;
+            @include glass-field;
             display: flex;
             border-radius: 27px;
             align-items: center;
@@ -232,3 +232,107 @@
         }
     }
 }
+// ── «Мои подарки»: ровная сетка, сводка, баннер депозита в стиле магазина ──
+@keyframes blockUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+
+.GiftsInner {
+    gap: 12px !important;
+    justify-content: flex-start !important;
+}
+
+// вкладки My gifts / Favorites: крупный заголовок слева, вторая вкладка приглушена
+.GiftsInnerPage {
+    align-items: baseline;
+    gap: 18px !important;
+    padding: 4px 2px 0;
+}
+
+.GiftsInnerPageItem h4 {
+    font-size: 24px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.025em;
+    cursor: pointer;
+}
+
+.Stats {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    animation: blockUp .45s cubic-bezier(.22, 1, .36, 1) both;
+
+    &Item {
+        padding: 12px 12px 11px;
+        border-radius: 18px;
+        background: $color-surface;
+        box-shadow: $glass-shadow-2; // грани MemGift вместо обводки
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+
+        & p {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: $color-text;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        & span {
+            font-size: 12px;
+            font-weight: 600;
+            color: $color-text-focus;
+        }
+    }
+}
+
+// кнопка депозита в строке заголовка (вместо баннера)
+.DepositButton {
+    margin-left: auto;
+    align-self: center;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px 0 10px;
+    border: none;
+    border-radius: 36px;
+    @include liquid-glass;
+    cursor: pointer;
+    transition: transform .15s ease;
+
+    &:active {
+        transform: scale(.96);
+    }
+
+    & span {
+        font-size: 14px;
+        font-weight: 500;
+        color: $color-text;
+    }
+
+    & svg {
+        width: 18px;
+        height: 18px;
+
+        & path {
+            fill: $color-text;
+        }
+    }
+}
+
+
+.Overlay {
+    z-index: 5990 !important;
+}
+
+
+// курсор-рука на нажимаемых блоках
+.GiftsInnerPageItem { cursor: pointer; }
+.GiftsInnerSectionsItem { cursor: pointer; }
+.Overlay { cursor: pointer; }

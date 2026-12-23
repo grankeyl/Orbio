@@ -11,6 +11,7 @@ import Styles from "./Withdraw.module.scss";
 import { useTonAddress, useTonConnectUI } from "@tonconnect/ui-react";
 
 
+import ModalPortal from "@/components/ModalPortal";
 interface WithdrawProps {
   isActive: boolean;
   onToggle: () => void;
@@ -74,7 +75,7 @@ const Withdraw: FC<WithdrawProps> = ({ isActive, onToggle, setModalWithdrawError
   };
   
   return (
-    <div className={cn(Styles.Withdraw, isActive && Styles.Active)}>
+    <ModalPortal><div className={cn(Styles.Withdraw, isActive && Styles.Active)}>
       <div className={Styles.WithdrawClose} onClick={onToggle}>
         <CloseIcon />
       </div>
@@ -118,7 +119,7 @@ const Withdraw: FC<WithdrawProps> = ({ isActive, onToggle, setModalWithdrawError
         </div>
 
       </div>
-    </div>
+    </div></ModalPortal>
   )
 }
 

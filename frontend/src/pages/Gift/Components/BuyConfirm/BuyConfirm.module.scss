@@ -1,0 +1,99 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.Sheet {
+    align-items: stretch;
+    padding-top: 10px;
+}
+
+.Handle {
+    width: 36px;
+    height: 4px;
+    border-radius: 4px;
+    background: $color-text-focus;
+    align-self: center;
+    margin-bottom: 12px;
+}
+
+.Title {
+    @include title;
+    color: $color-text;
+    margin-bottom: 8px;
+}
+
+.Gift {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 18px;
+    background: $color-surface;
+    box-shadow: $glass-shadow-2; // грани MemGift вместо обводки
+
+    & img {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        object-fit: cover;
+    }
+
+    &Info {
+        flex: 1;
+        min-width: 0;
+
+        p {
+            @include subtittle;
+            color: $color-text;
+        }
+
+        span {
+            @include caption;
+            color: $color-text-tint;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+        }
+    }
+
+    &Price {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+
+        p {
+            @include title2;
+            color: $color-text;
+        }
+
+        svg {
+            width: 15px;
+            height: 15px;
+        }
+    }
+}
+
+.Diff {
+    @include caption;
+    margin-left: 4px;
+    padding: 2px 6px;
+    border-radius: 20px;
+}
+
+.DiffGood {
+    color: $color-green;
+    background: rgba($color-green, .14);
+}
+
+.DiffHigh {
+    color: $color-primary;
+    background: rgba($color-primary, .14);
+}
+
+.Negative {
+    color: $color-primary !important;
+}
+
+
+// курсор-рука на нажимаемых блоках
+.Overlay { cursor: pointer; }

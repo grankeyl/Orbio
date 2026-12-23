@@ -4,6 +4,8 @@ from aiogram import Bot
 from aiogram.utils.markdown import hpre
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from src.application.common.utils import get_file_logger, send_message
@@ -14,6 +16,10 @@ logger = get_file_logger(__name__, "src/logs/errors.log")
 
 
 def setup_middlewares(app: FastAPI, config: Config, bot: Bot) -> None:
+    # Порядок важен: последний добавленный слой внешний. Обработчик ошибок внутри CORS,
+    # поэтому даже ответ 500 получает CORS-заголовки и браузер показывает реальную ошибку.
+    app.add_middleware(HandleExceptionMiddleware, bot, config.bot)
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=config.app.cors_allowed_origins,
@@ -21,7 +27,6 @@ def setup_middlewares(app: FastAPI, config: Config, bot: Bot) -> None:
         allow_headers=["*"],
         allow_credentials=True,
     )
-    app.add_middleware(HandleExceptionMiddleware, bot, config.bot)
 
 
 class HandleExceptionMiddleware(BaseHTTPMiddleware):
@@ -38,4 +43,4 @@ class HandleExceptionMiddleware(BaseHTTPMiddleware):
             logger.error(f"{raw_message}\n\n\n")
             message = f"{raw_message[3800 : 3800 + 4096]}"
             await send_message(self._bot, hpre(message), self._bot_config.owners_chat_id)
-            raise
+            return JSONResponse({"detail": "Internal Server Error"}, status_code=500)

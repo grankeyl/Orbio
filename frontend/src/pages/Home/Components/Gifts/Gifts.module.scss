@@ -22,13 +22,13 @@
 
   .GiftsInner {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
     width: 100%;
   }
 
   &InnerItem {
-    background: $color-surface;
+    @include glass-field;
     border-radius: 27px;
     padding: 10px;
     display: flex;
@@ -163,3 +163,92 @@
     }
   }
 }
+
+// Анимации карточек: появление лесенкой, отклик на нажатие, «пульс» сердечка
+@keyframes giftCardIn {
+  from { opacity: 0; transform: translateY(14px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes heartPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+.Gifts .GiftsInnerItem {
+  animation: giftCardIn .5s cubic-bezier(.22, 1, .36, 1) both;
+  transition: transform .18s ease;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover {
+    transform: none;
+  }
+
+  &:active {
+    transform: scale(.97);
+  }
+}
+
+.Gifts .GiftsInnerItemCoverImage img {
+  transition: transform .4s cubic-bezier(.22, 1, .36, 1), opacity .3s ease;
+}
+
+.Gifts .GiftsInnerItem:active .GiftsInnerItemCoverImage img {
+  transform: scale(1.04);
+}
+
+.Gifts .GiftsInnerItemCoverLike.Active svg {
+  animation: heartPop .35s ease;
+}
+
+
+// модель и её редкость под названием (как в карточках маркетплейсов)
+.Gifts .GiftsInnerItemModel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: -6px;
+  padding: 0 2px;
+
+  & p {
+    font-size: 13px;
+    font-weight: 400;
+    color: $color-text-focus;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  & span {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: $color-primary;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// название в одну строку, чтобы карточки в ряду были одной высоты (симметрия)
+.Gifts .GiftsInnerItemInfoTitle {
+  min-width: 0;
+
+  & p {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.Gifts .GiftsInnerItemInfo {
+  gap: 8px;
+}
+
+
+// курсор-рука на нажимаемых блоках
+.GiftsInnerItemButtons { cursor: pointer; }
+.GiftsInnerItemCoverImage { cursor: pointer; }
+.GiftsInnerItemCoverLike { cursor: pointer; }
+.GiftsInnerItemInfo { cursor: pointer; }
+.GiftsInnerItemModel { cursor: pointer; }

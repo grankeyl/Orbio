@@ -3,6 +3,8 @@ from typing import Annotated
 from dishka import FromDishka
 from dishka.integrations.fastapi import inject
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 from starlette import status
 
 from src.application.common.cart import CartGiftDTO, ResponseCartDTO
@@ -11,6 +13,7 @@ from src.application.dto.market import BidDTO, CreateOrderDTO, OrderIdDTO
 from src.application.interactors import errors, market
 from src.domain.entities.market import BidSuccessDM, OrderDM, ReadOrderDM
 from src.presentation.api.market.params import GiftFilterParams, GiftSortParams
+from src.infrastructure.models.order import Order
 
 
 market_router = APIRouter(prefix="/market", tags=["Market"])
@@ -23,6 +26,18 @@ async def get_all_gifts(
     interactor: FromDishka[market.GetGiftsInteractor]
 ) -> list[OrderDM]:
     return await interactor(filters)
+
+
+@market_router.get("/floors")
+@inject
+async def get_floors(session: FromDishka[AsyncSession]) -> dict[str, dict[str, float | int]]:
+    """Floor (минимальная цена) и число лотов по каждой коллекции из активных лотов Orbio."""
+    rows = await session.execute(
+        select(Order.type, func.min(Order.price), func.count(Order.id))
+        .where(Order.is_active.is_(True), Order.is_completed.is_(False), Order.price.is_not(None))
+        .group_by(Order.type)
+    )
+    return {gift_type: {"floor": float(floor), "count": int(count)} for gift_type, floor, count in rows.all()}
 
 
 @market_router.get("/gifts/{id}")

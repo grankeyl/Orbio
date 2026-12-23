@@ -13,6 +13,11 @@ import SellMarketModal from "./Components/SellMarket/SellMarket";
 import WithdrawConfirmationModal from "./Components/Withdraw/Withdraw";
 import WithdrawErrorModal from "./Components/Withdraw/Error/Error";
 
+import SmartImage from "@/components/SmartImage/SmartImage";
+import { getGiftModel } from "@/utils/gift";
+import { validateBalance } from "@/utils/app";
+import { AddIcon } from "@/components/Icons";
+import ModalPortal from "@/components/ModalPortal";
 const Gifts: FC = () => {
   const giftsUnlistedObserverRef = useRef<HTMLDivElement | null>(null);
   const giftsListedObserverRef = useRef<HTMLDivElement | null>(null);
@@ -174,6 +179,10 @@ const Gifts: FC = () => {
               >
               <h4>Favorites</h4>
             </div>
+            <button className={Styles.DepositButton} onClick={handleOpenAddGift}>
+              <AddIcon />
+              <span>Deposit</span>
+            </button>
           </div>
 
           {activePage === "gifts" && (
@@ -201,16 +210,19 @@ const Gifts: FC = () => {
                 </div>
               </div>
 
-              <div className={Styles.GiftsInnerAddGift} onClick={handleOpenAddGift}>
-                <div className={Styles.GiftsInnerAddGiftBg}></div>
-                <div className={Styles.GiftsInnerAddGiftLeft}>
-                  <h4>Add gift</h4>
-                  <button>
-                    <span>Deposit gift</span>
-                  </button>
+              {/* Сводка по подаркам */}
+              <div className={Styles.Stats}>
+                <div className={Styles.StatsItem}>
+                  <p>{giftsUnlisted.length + giftsListed.length}</p>
+                  <span>Gifts</span>
                 </div>
-                <div className={Styles.GiftsInnerAddGiftRight}>
-                  <img src="/gifts-photos/addgift-el.png" alt="el" />
+                <div className={Styles.StatsItem}>
+                  <p>{giftsListed.length}</p>
+                  <span>On sale</span>
+                </div>
+                <div className={Styles.StatsItem}>
+                  <p>{validateBalance(giftsListed.reduce((sum: number, g: any) => sum + (Number(g.price) || 0), 0))}</p>
+                  <span>Listed, TON</span>
                 </div>
               </div>
 
@@ -264,7 +276,7 @@ const Gifts: FC = () => {
           text={modalWithdrawErrorText}
         />
         
-        <div className={cn(Styles.Overlay, activeDropdown && Styles.Active)} onClick={handleCloseModals} />
+        <ModalPortal><div className={cn(Styles.Overlay, activeDropdown && Styles.Active)} onClick={handleCloseModals} /></ModalPortal>
       </main>
     </div>
   );

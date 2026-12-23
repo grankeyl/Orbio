@@ -11,6 +11,7 @@ declare global {
 
 import * as userApi from "@/api/services/user.service";
 import * as nftsApi from "@/api/services/nfts.service";
+import * as marketApi from "@/api/services/market.service";
 import * as appApi from "@/api/services/app.service";
 
 import Layout from "@/layouts/Layout"
@@ -28,7 +29,7 @@ import "@/styles/fonts/stylesheet.css"
 const App = () => {
   const navigate = useNavigate();
 
-  const { setMeData, setAppGifts, setAppVariables } = useAppStore();
+  const { setMeData, setAppGifts, setAppVariables, setAppFloors } = useAppStore();
 
   const [isTokenReady, setIsTokenReady] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
@@ -72,12 +73,19 @@ const App = () => {
   };
 
   const fetchGifts = async () => {
-    const response = await nftsApi.gifts() as any;
-    
-    if (response.type === "success") {
-      const data = response.data;
-      setAppGifts(data);
+    // список коллекций не критичен: при ошибке сети не роняем приложение, пробуем ещё раз через 3 секунды
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const response = await nftsApi.gifts() as any;
+        if (response?.type === "success") { setAppGifts(response.data); return; }
+      } catch { /* повтор */ }
+      await new Promise((r) => setTimeout(r, 3000));
     }
+  };
+
+  const fetchFloors = async () => {
+    const response = await marketApi.floors() as any;
+    if (response?.type === "success") setAppFloors(response.data);
   };
 
   const fetchVariables = async () => {
@@ -108,6 +116,7 @@ const App = () => {
   useEffect(() => {
     fetchMeData();
     fetchGifts();
+    fetchFloors();
     fetchVariables();
     checkStartParam();
   }, [isTokenReady])

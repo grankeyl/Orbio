@@ -8,6 +8,8 @@ import { validateBalance } from "@/utils/app";
 import Styles from "./Sell.module.scss";
 
 
+import SmartImage from "@/components/SmartImage/SmartImage";
+import ModalPortal from "@/components/ModalPortal";
 interface SellProps {
   isActive: boolean;
   onToggle: () => void;
@@ -34,7 +36,7 @@ const Sell: FC<SellProps> = ({ isActive, onToggle, selectedGift }) => {
   };
 
   return (
-    <div className={cn(Styles.Sell, isActive && Styles.Active)}>
+    <ModalPortal><div className={cn(Styles.Sell, isActive && Styles.Active)}>
       <div className={Styles.SellClose} onClick={onToggle}>
         <CloseIcon />
       </div>
@@ -43,7 +45,7 @@ const Sell: FC<SellProps> = ({ isActive, onToggle, selectedGift }) => {
         
         <div className={Styles.SellInnerCover}>
           <div className={Styles.SellInnerCoverImage}>
-            <img src={getGiftImage(selectedGift.type, selectedGift.number)} alt="" />
+            <SmartImage src={getGiftImage(selectedGift.type, selectedGift.number)} alt="" />
           </div>
         </div>
 
@@ -73,7 +75,7 @@ const Sell: FC<SellProps> = ({ isActive, onToggle, selectedGift }) => {
         </div>
 
       </div>
-    </div>
+    </div></ModalPortal>
   )
 }
 

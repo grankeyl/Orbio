@@ -15,13 +15,13 @@
 
 .Collection {
     width: 100%;
-    height: 100%;
+    height: auto;
     max-height: 285px;
     position: absolute;
-    top: calc(52px + 10px);
+    top: calc(48px + 8px + 40px + 10px);
     left: 0;
     z-index: 10;
-    background: $color-surface-tertiary;
+    @include glass-panel;
     border-radius: 27px;
     animation: fadeInUp 0.4s ease-out;
     padding: 13px 16px;
@@ -183,3 +183,6 @@
         }
     }
 }
+
+// курсор-рука на нажимаемых блоках
+.CollectionInnerItem { cursor: pointer; }

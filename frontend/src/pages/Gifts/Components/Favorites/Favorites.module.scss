@@ -22,13 +22,13 @@
 
   &Inner {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
     width: 100%;
   }
 
   &InnerItem {
-    background: $color-surface;
+    @include glass-field;
     border-radius: 27px;
     padding: 10px;
     display: flex;
@@ -191,3 +191,6 @@
   transform: translateY(20px);
   pointer-events: none;
 }
+
+// курсор-рука на нажимаемых блоках
+.FavoritesInnerItemCoverClose { cursor: pointer; }

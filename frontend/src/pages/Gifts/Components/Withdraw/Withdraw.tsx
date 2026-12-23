@@ -8,6 +8,7 @@ import * as userApi from "@/api/services/user.service";
 import Styles from "./Withdraw.module.scss";
 
 
+import ModalPortal from "@/components/ModalPortal";
 interface WithdrawProps {
   isActive: boolean;
   onToggle: () => void;
@@ -48,7 +49,7 @@ const Withdraw: FC<WithdrawProps> = ({ isActive, onToggle, selectedGift, removeG
   }
 
   return (
-    <div className={cn(Styles.Withdraw, isActive && Styles.Active)}>
+    <ModalPortal><div className={cn(Styles.Withdraw, isActive && Styles.Active)}>
       <div className={Styles.WithdrawClose} onClick={onToggle}>
         <CloseIcon />
       </div>
@@ -73,7 +74,7 @@ const Withdraw: FC<WithdrawProps> = ({ isActive, onToggle, selectedGift, removeG
         </div>
 
       </div>
-    </div>
+    </div></ModalPortal>
   )
 }
 

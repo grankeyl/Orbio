@@ -40,3 +40,9 @@ $color-like-bg: #33202b;
 $color-border: #2d1a26;
 $color-search-bg: #2b1a26;
 $color-disabled: #444;
+
+// 🫧 Liquid Glass (перенесено из MemGift: assets/styles/_variables.sass)
+$glass-shadow: inset 1.8px 3px 0px -2px #ffffff0f, inset 2px 2px 0px -2px #ffffff17, inset -2px -2px 2px -2px #ffffff17, inset -1.8px -3px 0px -2px #ffffff0f;
+$glass-shadow-2: inset 0.8px 3px 0px -2px #ffffff0f, inset 2px 2px 0px -2px #ffffff17, inset -2px -2px 2px -2px #ffffff17, inset -0.8px -2px 0px -2px #ffffff0f;
+$glass-saturation: 140%;
+$glass-indicator: #ffffff16;

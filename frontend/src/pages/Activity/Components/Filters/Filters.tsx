@@ -1,12 +1,13 @@
 import { FC, useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/stores/app.store";
-import { ChevroneIcon, HashtagIcon } from "@/components/Icons";
+import { ChevroneIcon, SearchIcon } from "@/components/Icons";
 import { getNameSortFilter } from "@/utils/filter";
 
 import Styles from "./Filters.module.scss";
 import Collection from "./Collection/Collection";
 import Sort from "./Sort/Sort";
+import Sheet from "@/components/Sheet/Sheet";
 
 const Filters: FC = () => {
   const { filtersActivityData, setFiltersActivityData } = useAppStore();
@@ -32,9 +33,8 @@ const Filters: FC = () => {
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
+    void handleClickOutside;
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
 
@@ -62,63 +62,50 @@ const Filters: FC = () => {
     }, 340);
   }, [numberValue]);
 
+  // Компактная панель (как на главной): поиск + сортировка, ниже чип коллекции
   return (
     <div className={Styles.Filters} ref={containerRef}>
-      <div className={Styles.FiltersInner}>
-        <div className={Styles.FiltersInnerFlexed}>
-          <div 
-            className={Styles.FiltersInnerSelector}
-            onClick={() => toggleDropdown("collection")}
-          >
-            <div className={cn(Styles.FiltersInnerSelectorLabel, collectionsValue && Styles.Active)}>
-              <p>{collectionsValue && collectionsValue.join(", ") || "Collection"}</p>
-            </div>
-            <div className={cn(Styles.FiltersInnerSelectorChevrone, activeDropdown === "collection" && Styles.Active)}>
-              <ChevroneIcon />
-            </div>
+      <div className={Styles.Bar}>
+        <label className={Styles.Search}>
+          <SearchIcon />
+          <input
+            type="text"
+            inputMode="numeric"
+            placeholder="Search by number"
+            onChange={(e) => setNumberValue(Number(e.target.value.replace(/\D/g, "")))}
+            value={numberValue === 0 ? "" : numberValue}
+          />
+        </label>
 
-            <Collection 
-              isActive={activeDropdown === "collection"} 
-              onToggle={() => toggleDropdown("collection")}
-            />
-          </div>
-        </div>
-
-        <div className={Styles.FiltersInnerFlexed}>
-          <div 
-            className={Styles.FiltersInnerSelector}
-            onClick={() => toggleDropdown("sort")}
-          >
-            <div className={cn(Styles.FiltersInnerSelectorLabel, sortValue && Styles.Active)}>
-              <p>{getNameSortFilter(sortValue)}</p>
-            </div>
-            <div className={cn(Styles.FiltersInnerSelectorChevrone, activeDropdown === "sort" && Styles.Active)}>
-              <ChevroneIcon />
-            </div>
-
-            <Sort 
-              isActive={activeDropdown === "sort"}
-              onToggle={() => toggleDropdown("sort")}
-            />
-          </div>
-        </div>
-
-        <div className={Styles.FiltersInnerFlexed}>
-          <div className={Styles.FiltersInnerMultiinput}>
-            <div className={Styles.FiltersInnerMultiinputStart}>
-              <HashtagIcon />
-            </div>
-            <div className={Styles.FiltersInnerMultiinputType}>
-              <input 
-                type="text" 
-                placeholder="Search by number" 
-                onChange={(e) => setNumberValue(Number(e.target.value))}
-                value={numberValue === 0 ? "" : numberValue}
-              />
-            </div>
-          </div>
-        </div>
+        <button
+          className={cn(Styles.IconButton, activeDropdown === "sort" && Styles.Active)}
+          onClick={() => toggleDropdown("sort")}
+          aria-label={getNameSortFilter(sortValue)}
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 3.5v13M6 16.5l-3-3M6 16.5l3-3M14 16.5v-13M14 3.5l-3 3M14 3.5l3 3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
       </div>
+
+      <div className={Styles.Chips}>
+        <button
+          className={cn(Styles.Chip, collectionsValue?.length > 0 && Styles.Selected)}
+          onClick={() => toggleDropdown("collection")}
+        >
+          <p>{(collectionsValue?.length && collectionsValue.join(", ")) || "All collections"}</p>
+          <ChevroneIcon />
+        </button>
+      </div>
+
+      <Sheet isOpen={activeDropdown === "collection"} title="Collection" onClose={() => setActiveDropdown(null)}
+        footer={<button className={Styles.SheetDone} onClick={() => setActiveDropdown(null)}><span>Show activity</span></button>}>
+        <Collection isActive={activeDropdown === "collection"} onToggle={() => {}} />
+      </Sheet>
+
+      <Sheet isOpen={activeDropdown === "sort"} title="Sort by" onClose={() => setActiveDropdown(null)}>
+        <Sort isActive={activeDropdown === "sort"} onToggle={() => setActiveDropdown(null)} />
+      </Sheet>
     </div>
   );
 };

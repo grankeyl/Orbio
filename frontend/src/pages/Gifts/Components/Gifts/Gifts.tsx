@@ -1,3 +1,4 @@
+import { CSSProperties } from "react";
 import { TonWhiteIcon } from "@/components/Icons";
 import { getGiftImage } from "@/utils/gift";
 import { showToast } from "@/utils/showToast";
@@ -8,6 +9,9 @@ import * as userApi from "@/api/services/user.service";
 import Styles from "./Gifts.module.scss";
 
 import NotFound from "@/components/NotFound/NotFound";
+
+import SmartImage from "@/components/SmartImage/SmartImage";
+import { validateBalance } from "@/utils/app";
 
 const Gifts = ({ section, unlistedGifts, listedGifts, onSelectGift, removeGift }: any) => {
   const handleOpenWithdrawConfirmation = (gift: any) => {
@@ -46,6 +50,8 @@ const Gifts = ({ section, unlistedGifts, listedGifts, onSelectGift, removeGift }
     );
   }
 
+  const cardStyle = (i: number) => ({ animationDelay: `${Math.min(i, 10) * 45}ms` }) as CSSProperties;
+
   return (
     <div className={Styles.Gifts}>
       <div className={Styles.GiftsInner}>
@@ -53,11 +59,12 @@ const Gifts = ({ section, unlistedGifts, listedGifts, onSelectGift, removeGift }
         {section === "unlisted" && (
           <>
             {unlistedGifts.map((gift: any, i: number) => (
-              <div key={i} className={Styles.GiftsInnerItem}>
+              <div key={i} className={Styles.GiftsInnerItem} style={cardStyle(i)}>
                 <div className={Styles.GiftsInnerItemCover}>
                   <div className={Styles.GiftsInnerItemCoverImage}>
-                    <img
+                    <SmartImage
                       src={getGiftImage(gift.type, gift.number)}
+                    placeholder={getGiftImage(gift.type, gift.number, "small")}
                       alt={gift.model_name}
                     />
                   </div>
@@ -90,11 +97,12 @@ const Gifts = ({ section, unlistedGifts, listedGifts, onSelectGift, removeGift }
         {section === "listed" && (
           <>
             {listedGifts.map((gift: any, i: number) => (
-              <div key={i} className={Styles.GiftsInnerItem}>
+              <div key={i} className={Styles.GiftsInnerItem} style={cardStyle(i)}>
                 <div className={Styles.GiftsInnerItemCover}>
                   <div className={Styles.GiftsInnerItemCoverImage}>
-                    <img
+                    <SmartImage
                       src={getGiftImage(gift.type, gift.number)}
+                    placeholder={getGiftImage(gift.type, gift.number, "small")}
                       alt={gift.model_name}
                     />
                   </div>
@@ -108,7 +116,7 @@ const Gifts = ({ section, unlistedGifts, listedGifts, onSelectGift, removeGift }
                   </div>
                 </div>
                 <div className={Styles.GiftsInnerItemPrice}>
-                  <p>{gift.price}</p>
+                  <p>{validateBalance(gift.price)}</p>
                   <TonWhiteIcon />
                 </div>
                 <div className={Styles.GiftsInnerItemButtons}>

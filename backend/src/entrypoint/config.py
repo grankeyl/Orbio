@@ -32,13 +32,18 @@ class PostgresConfig(BaseModel):
     POSTGRES_HOST: str
     POSTGRES_PORT: int
     POSTGRES_DB: str
+    # "require" для managed-баз (Neon и т.п.), пусто для локального Postgres
+    POSTGRES_SSL: str = Field(default="")
 
     @property
     def database_url(self) -> str:
-        return (
+        url = (
             f"postgresql+asyncpg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}@"
             f"{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}?async_fallback=True"
         )
+        if self.POSTGRES_SSL:
+            url += f"&ssl={self.POSTGRES_SSL}"
+        return url
 
 
 class BotConfig(BaseModel):

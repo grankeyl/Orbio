@@ -6,6 +6,7 @@ import { useAppStore } from "@/stores/app.store";
 import Styles from "./Model.module.scss";
 
 
+import SmartImage from "@/components/SmartImage/SmartImage";
 interface ModelProps {
   isActive: boolean;
   onToggle: () => void;
@@ -63,7 +64,7 @@ const Model: FC<ModelProps> = ({ isActive, onToggle }) => {
   }, [filtersHomeData]);
   
   return (
-    <div className={cn(Styles.Model, isActive && Styles.Active)} onClick={onToggle}>
+    <div className={cn(Styles.Model, isActive && Styles.Active)}>
       <div className={Styles.ModelInner}>
 
         {!models || Object.keys(models).length === 0 ? (
@@ -88,7 +89,7 @@ const Model: FC<ModelProps> = ({ isActive, onToggle }) => {
                       </div>
                       <div className={Styles.ModelInnerItemContent}>
                         <div className={Styles.ModelInnerItemContentImage}>
-                          <img
+                          <SmartImage
                             src={getGiftModel(giftName, model.name)}
                             alt={model.name}
                           />

@@ -194,7 +194,7 @@ class BuyGiftInteractor(Interactor[int, OrderDM]):
         buyer = await self._user_gateway.update_balance(
             UpdateUserBalanceDM(id=self._user.id, amount=-(order.price))
         )
-        if buyer.balance <= 0.0:  # type: ignore
+        if buyer.balance < 0.0:  # type: ignore
             await self._db_session.rollback()
             raise errors.NotEnoughBalanceError("User not enough balance")
 

@@ -16,6 +16,9 @@ import WithdrawModal from "./Components/Withdraw/Withdraw";
 import WithdrawErrorModal from "./Components/Withdraw/Error/Error";
 import DepositModal from "./Components/Deposit/Deposit";
 
+import SmartImage from "@/components/SmartImage/SmartImage";
+import { getGiftModel } from "@/utils/gift";
+import ModalPortal from "@/components/ModalPortal";
 const Profile: FC = () => {
   const userFriendlyAddress = useTonAddress();
 
@@ -99,86 +102,74 @@ const Profile: FC = () => {
       <main>
         <div className={Styles.ProfileInner}>
           
-          <div className={Styles.ProfileInnerUser}>
-            <div className={Styles.ProfileInnerUserImage}>
-              <img src={meData.photo_url} alt="" />
+          {/* Карточка пользователя */}
+          <div className={Styles.Hero}>
+            <div className={Styles.HeroAvatar}>
+              <SmartImage fallback="/default-avatar.svg" priority src={meData.photo_url} alt="" />
             </div>
-            <div className={Styles.ProfileInnerUserName}>
-              <h4>{meData.first_name}</h4>
-            </div>
+            <h4 className={Styles.HeroName}>{meData.first_name}</h4>
+            {meData.username && <p className={Styles.HeroUsername}>@{meData.username}</p>}
+
             {!userFriendlyAddress ? (
-              <div className={Styles.ProfileInnerUserWallet} onClick={handleConnectWallet}>
-                <button>
-                  <span>Connect wallet</span>
-                </button>
-              </div>
+              <button className={Styles.HeroWallet} onClick={handleConnectWallet}>
+                <TonWhiteIcon />
+                <span>Connect wallet</span>
+              </button>
             ) : (
-              <div className={cn(Styles.ProfileInnerUserWallet, Styles.ProfileInnerUserWalletConnected)}>
-                <button onClick={handleOpenDisconnect}>
+              <div className={Styles.HeroWalletWrap}>
+                <button className={cn(Styles.HeroWallet, Styles.Connected)} onClick={handleOpenDisconnect}>
+                  <TonWhiteIcon />
                   <span>{shortenString(userFriendlyAddress)}</span>
                   <ChevroneIcon />
                 </button>
-
                 {activeDropdown === "disconnect" && (
                   <DisconnectModal isActive={activeDropdown === "disconnect"} onToggle={handleCloseModals} />
                 )}
               </div>
             )}
-            <div className={Styles.ProfileInnerUserBalance}>
-              <div className={Styles.ProfileInnerUserBalanceAmount}>
-                <p>{validateBalance(meData.balance)}</p>
-                <TonWhiteIcon />
-              </div>
-              <div className={Styles.ProfileInnerUserBalanceButtons}>
-                <div className={Styles.ProfileInnerUserBalanceButtonsButton}>
-                  <button onClick={handleWithdraw}>
-                    <RemoveIcon />
-                  </button>
-                </div>
-                <div className={Styles.ProfileInnerUserBalanceButtonsButton}>
-                  <button onClick={handleDeposit}>
-                    <AddIcon />
-                  </button>
-                </div>
-              </div>
+          </div>
+
+          {/* Баланс */}
+          <div className={Styles.Balance}>
+            <p className={Styles.BalanceLabel}>Balance</p>
+            <div className={Styles.BalanceAmount}>
+              <p>{validateBalance(meData.balance)}</p>
+              <TonWhiteIcon />
+            </div>
+            <div className={Styles.BalanceButtons}>
+              <button onClick={handleWithdraw}>
+                <RemoveIcon />
+                <span>Withdraw</span>
+              </button>
+              <button className={Styles.BalanceButtonsPrimary} onClick={handleDeposit}>
+                <AddIcon />
+                <span>Deposit</span>
+              </button>
             </div>
           </div>
 
-          <div className={Styles.ProfileInnerReferral}>
-            <div className={Styles.ProfileInnerReferralInner}>
-              <div className={Styles.ProfileInnerReferralInnerContent}>
-                <h4>Earn TON</h4>
-                <p>Invite your friends and earn a TON</p>
+          {/* Рефералка */}
+          <div className={Styles.Invite}>
+            <div className={Styles.InviteHead}>
+              <div>
+                <h4>Invite friends</h4>
+                <p>Share your link and earn TON from their trades</p>
               </div>
-
-              <div className={Styles.ProfileInnerReferralInnerInput}>
-                <p>{meData.referral_link}</p>
-              </div>
-              
-              <div className={Styles.ProfileInnerReferralInnerButtons}>
-                <div 
-                  onClick={() => handleCopyLink(meData.referral_link)}
-                  className={cn(
-                    Styles.ProfileInnerReferralInnerButtonsButton,
-                    isCopyLink && Styles.CopyActive
-                  )} 
-                >
-                  <button>
-                    <span>{isCopyLink ? "Copied!" : "Copy link"}</span>
-                    <CopyIcon />
-                  </button>
-                </div>
-                <div 
-                  onClick={() => handleShareReferral(meData.referral_link)}
-                  className={Styles.ProfileInnerReferralInnerButtonsButton}
-                >
-                  <button>
-                    <span>Share</span>
-                    <ShareIcon />
-                  </button>
-                </div>
-              </div>
+              <SmartImage className={Styles.InviteArt} src={getGiftModel("Heart Locket", "Golden")} alt="" fallback="" />
             </div>
+
+            <button
+              className={cn(Styles.InviteLink, isCopyLink && Styles.Copied)}
+              onClick={() => handleCopyLink(meData.referral_link)}
+            >
+              <span>{meData.referral_link}</span>
+              {isCopyLink ? <em>Copied</em> : <CopyIcon />}
+            </button>
+
+            <button className={Styles.InviteShare} onClick={() => handleShareReferral(meData.referral_link)}>
+              <span>Share link</span>
+              <ShareIcon />
+            </button>
           </div>
 
           <FriendsComponent />
@@ -202,7 +193,7 @@ const Profile: FC = () => {
           onToggle={handleCloseModals}
         />
 
-        <div className={cn(Styles.Overlay, activeDropdown && activeDropdown !== "disconnect" && Styles.Active)} onClick={handleCloseModals} />
+        <ModalPortal><div className={cn(Styles.Overlay, activeDropdown && activeDropdown !== "disconnect" && Styles.Active)} onClick={handleCloseModals} /></ModalPortal>
       </main>
     </div>
   )

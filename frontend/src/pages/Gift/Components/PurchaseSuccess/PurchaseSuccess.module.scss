@@ -1,0 +1,149 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.Overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: $color-overlay;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s ease-out;
+
+    &.Active {
+        opacity: 1;
+        pointer-events: all;
+    }
+}
+
+.Sheet {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    z-index: 21;
+    @include glass-panel;
+    border-radius: 28px 28px 0 0;
+    padding: 28px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transform: translateY(105%);
+    visibility: hidden;
+    transition: transform .5s cubic-bezier(0.22, 1, 0.36, 1), visibility .5s;
+    will-change: transform;
+
+    &.Active {
+        transform: translateY(0);
+        visibility: visible;
+    }
+
+    &Cover {
+        position: relative;
+        width: 148px;
+        height: 148px;
+        margin-bottom: 14px;
+
+        & img {
+            width: 100%;
+            height: 100%;
+            border-radius: 26px;
+            object-fit: cover;
+        }
+
+        &Badge {
+            position: absolute;
+            right: -8px;
+            bottom: -8px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: $color-green;
+            border: 4px solid $color-surface-tertiary;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+
+    &Title {
+        @include h4;
+        color: $color-text;
+    }
+
+    &Name {
+        @include subtittle;
+        color: $color-text-secondary;
+
+        & span {
+            color: $color-text-tint;
+        }
+    }
+
+    &Rows {
+        width: 100%;
+        margin-top: 14px;
+        background: $color-surface;
+        border-radius: 16px;
+        box-shadow: $glass-shadow-2; // грани MemGift вместо обводки
+
+        &Row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 13px 16px;
+
+            &:not(:last-child) {
+                border-bottom: 1px solid $color-border;
+            }
+
+            & p {
+                @include subtittle;
+                color: $color-text;
+                display: flex;
+                align-items: center;
+                gap: 5px;
+
+                & svg {
+                    width: 15px;
+                    height: 15px;
+                }
+            }
+
+            & p:first-child {
+                color: $color-text-focus;
+            }
+        }
+    }
+
+    &Buttons {
+        width: 100%;
+        margin-top: 14px;
+        display: flex;
+        gap: 12px;
+
+        & button {
+            @include mixin-button;
+            flex: 1;
+            height: 48px;
+
+            & span {
+                @include subtittle;
+                color: $color-text;
+            }
+        }
+
+        &Secondary {
+            background: $color-surface-secondary;
+        }
+
+        &Primary {
+            background: $color-primary;
+        }
+    }
+}
+
+
+// курсор-рука на нажимаемых блоках
+.Overlay { cursor: pointer; }

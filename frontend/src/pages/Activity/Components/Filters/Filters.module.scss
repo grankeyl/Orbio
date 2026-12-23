@@ -43,7 +43,7 @@
             height: 52px;
             display: flex;
             justify-content: space-between;
-            background: $color-surface;
+            @include glass-field;
             border-radius: 50px;
             align-items: center;
             padding: 0px 16px;
@@ -204,5 +204,214 @@
                 }
             }
         }
+    }
+}
+
+// ── Компактная панель фильтров: поиск, сортировка, чипы. Стекло из MemGift, без обводок ──
+.Filters {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.Bar {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+}
+
+.Search {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px;
+    border-radius: 48px;
+    @include liquid-glass;
+    cursor: text;
+
+    & svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+
+        & path {
+            fill: $color-text-focus;
+        }
+    }
+
+    & input {
+        @include subtittle;
+        font-weight: 400;
+        width: 100%;
+        min-width: 0;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: $color-text;
+
+        &::placeholder {
+            color: $color-text-focus;
+        }
+    }
+}
+
+.IconButton {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 50%;
+    @include liquid-glass;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $color-text-secondary;
+    cursor: pointer;
+    transition: transform .15s ease, color .2s ease;
+    -webkit-tap-highlight-color: transparent;
+
+    &:active {
+        transform: scale(.94);
+    }
+
+    &.Active {
+        color: $color-text;
+    }
+}
+
+.Chips {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+}
+
+.Chip {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 0 10px 0 14px;
+    border: none;
+    border-radius: 40px;
+    @include liquid-glass;
+    cursor: pointer;
+    transition: transform .15s ease, opacity .2s ease, background-color .2s ease;
+    -webkit-tap-highlight-color: transparent;
+
+    &:active {
+        transform: scale(.97);
+    }
+
+    & > p {
+        font-size: 14px;
+        font-weight: 500;
+        color: $color-text-secondary;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    & > svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+
+        & path {
+            fill: $color-text-focus;
+        }
+    }
+
+    // выбранный фильтр: тот же материал, но с розовым тоном
+    &.Selected {
+        background-color: color-mix(in srgb, $color-primary 22%, transparent);
+
+        & > p {
+            color: $color-text;
+        }
+
+        & > svg path {
+            fill: $color-text;
+        }
+    }
+
+    &.Inactive {
+        opacity: .4;
+        pointer-events: none;
+    }
+}
+
+// ── содержимое шторок ──
+.SheetDone,
+.SheetButtons button {
+    @include mixin-button;
+    width: 100%;
+    height: 50px;
+    background: $color-primary;
+
+    & span {
+        @include subtittle;
+        font-weight: 600;
+        color: #fff;
+    }
+}
+
+.SheetButtons {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 8px;
+
+    & button:first-child {
+        background: $color-surface-secondary;
+    }
+}
+
+.PriceRow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding-bottom: 4px;
+}
+
+.PriceInput {
+    height: 56px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 8px;
+    padding: 8px 14px;
+    border-radius: 16px;
+    background: $color-surface;
+    box-shadow: $glass-shadow-2;
+
+    & span {
+        grid-column: 1 / -1;
+        font-size: 12px;
+        font-weight: 500;
+        color: $color-text-focus;
+    }
+
+    & input {
+        @include subtittle;
+        min-width: 0;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: $color-text;
+
+        &::placeholder {
+            color: $color-text-tint;
+        }
+    }
+
+    & svg {
+        width: 16px;
+        height: 16px;
     }
 }

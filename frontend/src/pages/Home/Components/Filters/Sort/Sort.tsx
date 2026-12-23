@@ -1,116 +1,71 @@
 import { FC, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/stores/app.store";
-import { DoneIcon } from "@/components/Icons";
+import { TelegramModule } from "@/hooks/telegram";
 
 import Styles from "./Sort.module.scss";
-
 
 interface SortProps {
   isActive: boolean;
   onToggle: () => void;
 }
 
+const OPTIONS: { key: string; title: string; hint: string }[] = [
+  { key: "latest", title: "Latest", hint: "Newest first" },
+  { key: "price_low_to_high", title: "Price, Low to High", hint: "Cheapest first" },
+  { key: "price_high_to_low", title: "Price, High to Low", hint: "Most expensive first" },
+  { key: "random", title: "Random", hint: "Shuffled" },
+];
+
+// Выбор сортировки: переключатели (radio) и кнопка «Apply». Выбор применяется только по кнопке.
 const Sort: FC<SortProps> = ({ isActive, onToggle }) => {
   const { filtersHomeData, setFiltersHomeData } = useAppStore();
+  const current = filtersHomeData.sort_by || "latest";
+  const [pending, setPending] = useState<string>(current);
 
-  const [sortBy, setSortBy] = useState<string>("latest");
-
-  const handleSortBy = (sortBy: string) => {
-    setSortBy(sortBy);
-    onToggle();
-  };
-
+  // при каждом открытии шторки показываем текущую сортировку
   useEffect(() => {
-    setFiltersHomeData({ 
+    if (isActive) setPending(current);
+  }, [isActive, current]);
+
+  const apply = () => {
+    try { TelegramModule.useSoftHaptic(); } catch { /* вне Telegram */ }
+    setFiltersHomeData({
       collection: filtersHomeData.collection,
       model: filtersHomeData.model,
-      sort_by: sortBy,
+      sort_by: pending,
       from_price: filtersHomeData.from_price,
       to_price: filtersHomeData.to_price,
       number: filtersHomeData.number,
     });
-  }, [sortBy]);
+    onToggle();
+  };
 
   return (
-    <div className={cn(Styles.Sort, isActive && Styles.Active)} onClick={onToggle}>
-      <div className={Styles.SortInner}>
-
-        <div className={Styles.SortInnerI}>
-          <div className={Styles.SortInnerItem} onClick={() => handleSortBy("latest")}>
-            <div className={cn(Styles.SortInnerItemSelect, sortBy === "latest" && Styles.Active)}>
-              <DoneIcon />
-            </div>
-            <div className={Styles.SortInnerItemContent}>
-              <div className={Styles.SortInnerItemContentInfo}>
-                <div className={Styles.SortInnerItemContentInfoTitle}>
-                  <p>Latest</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          <div className={Styles.SortInnerItem}>
-            <div className={Styles.SortInnerItemBorder}></div>
-          </div>
-        </div>
-
-        <div className={Styles.SortInnerI}>
-          <div className={Styles.SortInnerItem} onClick={() => handleSortBy("price_low_to_high")}>
-            <div className={cn(Styles.SortInnerItemSelect, sortBy === "price_low_to_high" && Styles.Active)}>
-              <DoneIcon />
-            </div>
-            <div className={Styles.SortInnerItemContent}>
-              <div className={Styles.SortInnerItemContentInfo}>
-                <div className={Styles.SortInnerItemContentInfoTitle}>
-                  <p>Price, Low to High</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          <div className={Styles.SortInnerItem}>
-            <div className={Styles.SortInnerItemBorder}></div>
-          </div>
-        </div>
-
-        <div className={Styles.SortInnerI}>
-          <div className={Styles.SortInnerItem} onClick={() => handleSortBy("price_high_to_low")}>
-            <div className={cn(Styles.SortInnerItemSelect, sortBy === "price_high_to_low" && Styles.Active)}>
-              <DoneIcon />
-            </div>
-            <div className={Styles.SortInnerItemContent}>
-              <div className={Styles.SortInnerItemContentInfo}>
-                <div className={Styles.SortInnerItemContentInfoTitle}>
-                  <p>Price, High to Low</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          <div className={Styles.SortInnerItem}>
-            <div className={Styles.SortInnerItemBorder}></div>
-          </div>
-        </div>
-
-        <div className={Styles.SortInnerI}>
-          <div className={Styles.SortInnerItem} onClick={() => handleSortBy("random")}>
-            <div className={cn(Styles.SortInnerItemSelect, sortBy === "random" && Styles.Active)}>
-              <DoneIcon />
-            </div>
-            <div className={Styles.SortInnerItemContent}>
-              <div className={Styles.SortInnerItemContentInfo}>
-                <div className={Styles.SortInnerItemContentInfoTitle}>
-                  <p>Random</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
+    <div className={cn(Styles.Sort, isActive && Styles.Active)}>
+      <div className={Styles.SortList} role="radiogroup" aria-label="Sort by">
+        {OPTIONS.map((o) => (
+          <button
+            key={o.key}
+            role="radio"
+            aria-checked={pending === o.key}
+            className={cn(Styles.SortRow, pending === o.key && Styles.Selected)}
+            onClick={() => setPending(o.key)}
+          >
+            <span className={Styles.SortRadio}><i /></span>
+            <span className={Styles.SortText}>
+              <b>{o.title}</b>
+              <small>{o.hint}</small>
+            </span>
+          </button>
+        ))}
       </div>
+
+      <button className={Styles.SortApply} onClick={apply} disabled={pending === current}>
+        <span>Apply</span>
+      </button>
     </div>
-  )
-}
+  );
+};
 
 export default Sort;
