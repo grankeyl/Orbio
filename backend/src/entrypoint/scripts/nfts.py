@@ -25,7 +25,6 @@ async def start_get_nfts() -> None:
         if not gifts:
             return
 
-        await redis_client.set("nfts:gifts", json.dumps(gifts, default=str))
 
         floors = await nfts_interactor.get_floors()
         floors_map = dict(floors)
@@ -36,9 +35,19 @@ async def start_get_nfts() -> None:
             try:
                 gift_lover = gift["type"].lower().replace(" ", "")
                 floor_data = floors_map['floorPrices'][gift_lover]
-                gift_with_floor = {**gift, "floor": floor_data}
+                # Храним только то, что отдаёт /nfts: полный ответ ~15 МБ не влезает в free Redis
+                gift_with_floor = {
+                    "type": gift["type"],
+                    "floor": floor_data,
+                    "info": {
+                        "gift": {"name": gift["info"]["gift"]["name"], "id": gift["info"]["gift"].get("id")},
+                        "models": [
+                            {k: m.get(k) for k in ("name", "rarity", "rarityPermille")}
+                            for m in gift["info"].get("models", [])
+                        ],
+                    },
+                }
                 gifts_with_floors.append(gift_with_floor)
-                print("Adding floor to gift: " + gift["type"] + " with floor: " + floor_data)
             except:
                 pass
 

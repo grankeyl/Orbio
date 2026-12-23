@@ -11,7 +11,7 @@ from fastapi import FastAPI
 from pyrogram.client import Client
 from fastapi.staticfiles import StaticFiles
 
-from src.application.common.utils import get_bot
+from src.application.common.utils import get_bot, send_message
 from src.entrypoint.config import Config
 from src.entrypoint.ioc import AppProvider
 from src.entrypoint.queue import run_queue
@@ -35,15 +35,26 @@ def get_fastapi_app() -> FastAPI:
         in_memory=bool(session_string),
     )
     bot_task = None
+    client_started = False
     # if config.app.PROD:
     setup_client_handlers(client)
     
     async def on_startup() -> None:
         nonlocal bot_task
-        # if config.app.PROD:
-        await client.start()
+        nonlocal client_started
+        # Без рабочей сессии юзербота сайт и бот всё равно должны подняться;
+        # не будет только очереди выдачи подарков, которая работает через юзербота
+        try:
+            await client.start()
+            client_started = True
+        except Exception as e:
+            logging.error(f"Pyrogram client failed to start, gift queue disabled: {e!r}")
+            try:
+                await send_message(bot, f"⚠️ Userbot session failed: {e!r}"[:4000], config.bot.owners_chat_id, parse_mode=None)
+            except Exception:
+                pass
         # Run queue in non-debug mode
-        if not config.app.DEBUG:
+        if not config.app.DEBUG and client_started:
             try:
                 create_task(run_queue(client, bot, config))
                 logging.info("Queue processing started")
@@ -67,8 +78,8 @@ def get_fastapi_app() -> FastAPI:
     async def on_shutdown() -> None:
         nonlocal bot_task
         logging.info("Application shutting down...")
-        # if config.app.PROD:
-        await client.stop()
+        if client_started:
+            await client.stop()
         # Cancel bot task if it exists and is running
         if bot_task is not None and not bot_task.done():
             try:
