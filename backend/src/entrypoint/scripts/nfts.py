@@ -17,6 +17,8 @@ async def start_get_nfts() -> None:
     config = Config()
     session_maker = new_session_maker(config.postgres)
     redis_client = redis.from_url(config.redis.REDIS_URL)
+    # старый полный дамп больше не нужен и занимает почти весь free Redis
+    await redis_client.delete("nfts:gifts")
 
     async with session_maker() as session:
         nfts_interactor = NftsInteractor()
